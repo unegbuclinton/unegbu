@@ -1,0 +1,233 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #0a0a0b;
+  --bg-surface: #111113;
+  --bg-surface-elevated: #17171a;
+  --bg-subtle: #1c1c20;
+
+  --fg-primary: #f2efe9;
+  --fg-secondary: #a6a29a;
+  --fg-muted: #848179;
+
+  --border-hairline: rgba(242, 239, 233, 0.1);
+  --border-strong: rgba(242, 239, 233, 0.22);
+
+  --accent: #df6d2d;
+  --accent-hover: #eb7c3e;
+  --accent-soft: rgba(223, 109, 45, 0.12);
+  --accent-border: rgba(223, 109, 45, 0.35);
+
+  --status-live: #4ade80;
+}
+
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-surface-elevated: var(--bg-surface-elevated);
+  --color-subtle: var(--bg-subtle);
+
+  --color-ink: var(--fg-primary);
+  --color-ink-secondary: var(--fg-secondary);
+  --color-ink-muted: var(--fg-muted);
+
+  --color-hairline: var(--border-hairline);
+  --color-hairline-strong: var(--border-strong);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-border: var(--accent-border);
+
+  --color-live: var(--status-live);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-instrument-serif), Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  background-color: var(--bg-canvas);
+  color: var(--fg-primary);
+  scroll-behavior: smooth;
+  color-scheme: dark;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--fg-primary);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+::selection {
+  background-color: rgba(223, 109, 45, 0.28);
+  color: var(--fg-primary);
+}
+
+/* Precision focus rings for keyboard navigation */
+@layer base {
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+}
+
+/* Subtle architectural drafting grid (used sparingly in schematic panels) */
+.bg-drafting-grid {
+  background-image:
+    linear-gradient(to right, rgba(242, 239, 233, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(242, 239, 233, 0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.bg-drafting-dots {
+  background-image: radial-gradient(
+    rgba(242, 239, 233, 0.14) 1px,
+    transparent 1px
+  );
+  background-size: 20px 20px;
+}
+
+/* Editorial tabular numerals */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Container rail alignment */
+.atelier-container {
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+}
+
+/* Hairline section rule */
+.section-rule {
+  border-top: 1px solid var(--border-hairline);
+}
+
+/* Editorial rich-text prose styling (TipTap editor + Discourse Reading Sheet) */
+.discourse-prose {
+  color: var(--fg-secondary);
+  font-size: 0.98rem;
+  line-height: 1.8;
+}
+
+.discourse-prose > * + * {
+  margin-top: 1.15em;
+}
+
+.discourse-prose h2 {
+  color: var(--fg-primary);
+  font-size: 1.35rem;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  margin-top: 1.8em;
+}
+
+.discourse-prose h3 {
+  color: var(--fg-primary);
+  font-size: 1.1rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  margin-top: 1.4em;
+}
+
+.discourse-prose strong {
+  color: var(--fg-primary);
+  font-weight: 600;
+}
+
+.discourse-prose em {
+  font-family: var(--font-serif);
+  font-size: 1.08em;
+}
+
+.discourse-prose a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.discourse-prose ul,
+.discourse-prose ol {
+  padding-left: 1.35rem;
+}
+
+.discourse-prose ul {
+  list-style-type: disc;
+}
+
+.discourse-prose ol {
+  list-style-type: decimal;
+}
+
+.discourse-prose li + li {
+  margin-top: 0.45em;
+}
+
+.discourse-prose blockquote {
+  border-left: 2px solid var(--accent);
+  padding-left: 1rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.15rem;
+  color: var(--fg-primary);
+}
+
+.discourse-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-hairline);
+  padding: 0.12rem 0.35rem;
+  border-radius: 2px;
+  color: var(--fg-primary);
+}
+
+.discourse-prose pre {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  padding: 1rem;
+  border-radius: 2px;
+  overflow-x: auto;
+}
+
+.discourse-prose pre code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+.discourse-prose img {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border-hairline);
+  border-radius: 2px;
+  margin-block: 1.4em;
+}
+
+.discourse-prose hr {
+  border: 0;
+  border-top: 1px solid var(--border-hairline);
+  margin-block: 1.8em;
+}
+
+.tiptap p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: var(--fg-muted);
+  pointer-events: none;
+  height: 0;
+}
