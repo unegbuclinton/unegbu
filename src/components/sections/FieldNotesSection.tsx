@@ -3,7 +3,15 @@
 import * as React from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
-import { Camera, MapPin, PlayCircle, X } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Camera,
+  Loader2,
+  MapPin,
+  PlayCircle,
+  X,
+} from "lucide-react";
 import { moments as defaultMoments, type MomentEntry } from "@/data/moments";
 import type { StoryMomentItem } from "@/lib/content";
 import { cn } from "@/lib/utils";
@@ -22,11 +30,33 @@ export function FieldNotesSection({
 }) {
   const [selected, setSelected] = React.useState<MomentEntry | null>(null);
 
+  const handlePrev = React.useCallback(() => {
+    if (!selected || items.length < 2) return;
+    const idx = items.findIndex((m) => m.id === selected.id);
+    if (idx < 0) return;
+    setSelected(items[(idx - 1 + items.length) % items.length]);
+  }, [selected, items]);
+
+  const handleNext = React.useCallback(() => {
+    if (!selected || items.length < 2) return;
+    const idx = items.findIndex((m) => m.id === selected.id);
+    if (idx < 0) return;
+    setSelected(items[(idx + 1) % items.length]);
+  }, [selected, items]);
+
   React.useEffect(() => {
     if (!selected) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (document.querySelector('[data-command-palette="open"]')) return;
-      if (e.key === "Escape") setSelected(null);
+      if (e.key === "Escape") {
+        setSelected(null);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        handlePrev();
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        handleNext();
+      }
     };
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -35,7 +65,7 @@ export function FieldNotesSection({
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [selected]);
+  }, [selected, handlePrev, handleNext]);
 
   return (
     <section
@@ -160,7 +190,7 @@ export function FieldNotesSection({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xs p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-xs p-3 sm:p-6"
             role="dialog"
             aria-modal="true"
             aria-label={selected.title}
@@ -174,41 +204,77 @@ export function FieldNotesSection({
               exit={{ opacity: 0, y: 6, scale: 0.98 }}
               transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
               className={cn(
-                "w-full border border-hairline-strong bg-surface rounded-[2px] overflow-hidden max-h-[92vh] overflow-y-auto",
-                selected.video ? "max-w-3xl" : "max-w-lg"
+                "w-full border border-hairline-strong bg-surface rounded-[2px] overflow-hidden max-h-[94vh] flex flex-col shadow-2xl",
+                selected.video || selected.imageSrc
+                  ? "max-w-4xl"
+                  : "max-w-2xl"
               )}
             >
-              <div className="px-5 py-3.5 border-b border-hairline bg-canvas/70 flex items-center justify-between">
+              <div className="px-5 py-3.5 border-b border-hairline bg-canvas/80 flex items-center justify-between gap-4 shrink-0">
                 <span className="font-mono text-xs uppercase tracking-[0.14em] text-accent">
                   Frame {selected.frame} · {selected.tag}
                 </span>
-                <button
-                  type="button"
-                  onClick={() => setSelected(null)}
-                  className="p-1 text-ink-muted hover:text-ink cursor-pointer"
-                  aria-label="Close moment view"
-                >
-                  <X className="h-4 w-4" />
-                </button>
+                <div className="flex items-center gap-1.5">
+                  {items.length > 1 ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={handlePrev}
+                        className="h-8 w-8 border border-hairline hover:border-accent hover:text-accent flex items-center justify-center rounded-[2px] text-ink-secondary transition-colors cursor-pointer"
+                        aria-label="Previous moment"
+                      >
+                        <ArrowLeft className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleNext}
+                        className="h-8 w-8 border border-hairline hover:border-accent hover:text-accent flex items-center justify-center rounded-[2px] text-ink-secondary transition-colors cursor-pointer"
+                        aria-label="Next moment"
+                      >
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </button>
+                    </>
+                  ) : null}
+                  <button
+                    type="button"
+                    onClick={() => setSelected(null)}
+                    className="ml-1 h-8 w-8 border border-hairline-strong hover:border-ink flex items-center justify-center rounded-[2px] text-ink transition-colors cursor-pointer"
+                    aria-label="Close moment view"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
 
               <div
                 className={cn(
+                  "overflow-y-auto",
                   selected.video?.orientation === "portrait" &&
                     "md:flex md:items-stretch"
                 )}
               >
-                <LightboxMedia moment={selected} />
+                <LightboxMedia key={selected.id} moment={selected} />
 
-                <div className="p-5 md:flex-1">
-                  <h3 className="text-lg font-medium text-ink">
-                    {selected.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-                    {selected.caption}
-                  </p>
-                  <div className="mt-4 font-mono text-[11px] text-ink-muted">
-                    {selected.location} · {selected.date}
+                <div className="p-5 sm:p-6 md:flex-1 flex flex-col justify-between gap-4">
+                  <div>
+                    <h3 className="text-lg sm:text-xl font-medium tracking-[-0.02em] text-ink">
+                      {selected.title}
+                    </h3>
+                    <p className="mt-2 text-sm sm:text-[15px] leading-relaxed text-ink-secondary">
+                      {selected.caption}
+                    </p>
+                  </div>
+                  <div className="pt-3 border-t border-hairline flex items-center justify-between gap-3 font-mono text-[11px] text-ink-muted">
+                    <span className="inline-flex items-center gap-1.5">
+                      <MapPin
+                        className="h-3.5 w-3.5 text-accent/80"
+                        aria-hidden="true"
+                      />
+                      <span>
+                        {selected.location} · {selected.date}
+                      </span>
+                    </span>
+                    <span className="hidden sm:inline">ESC to close</span>
                   </div>
                 </div>
               </div>
@@ -220,6 +286,24 @@ export function FieldNotesSection({
   );
 }
 
+function MediaLoadingOverlay({ label }: { label: string }) {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="absolute inset-0 z-10 bg-canvas/90 bg-drafting-grid flex flex-col items-center justify-center gap-3"
+    >
+      <Loader2
+        className="h-5 w-5 text-accent animate-spin"
+        aria-hidden="true"
+      />
+      <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted">
+        {label}
+      </span>
+    </div>
+  );
+}
+
 /**
  * Video moments play in place (iframe only mounts once the lightbox opens, so
  * the homepage never loads YouTube's player until someone asks for it).
@@ -228,6 +312,8 @@ export function FieldNotesSection({
  */
 function LightboxMedia({ moment }: { moment: MomentEntry }) {
   const { video } = moment;
+  const [loaded, setLoaded] = React.useState(false);
+  const [failed, setFailed] = React.useState(false);
 
   if (video) {
     const portrait = video.orientation === "portrait";
@@ -240,17 +326,22 @@ function LightboxMedia({ moment }: { moment: MomentEntry }) {
       >
         <div
           className={cn(
-            "relative",
+            "relative overflow-hidden",
             portrait
-              ? "aspect-[9/16] h-[min(62vh,560px)] md:h-[min(78vh,640px)] max-w-full"
+              ? "aspect-[9/16] h-[min(66vh,620px)] md:h-[min(80vh,680px)] max-w-full"
               : "aspect-video w-full"
           )}
         >
+          {!loaded ? <MediaLoadingOverlay label="Loading video..." /> : null}
           <iframe
             key={video.youtubeId}
             src={youTubeEmbedUrl(video.youtubeId, video.start)}
             title={moment.title}
-            className="absolute inset-0 h-full w-full"
+            onLoad={() => setLoaded(true)}
+            className={cn(
+              "absolute inset-0 h-full w-full transition-opacity duration-300",
+              loaded ? "opacity-100" : "opacity-0"
+            )}
             allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
             allowFullScreen
             referrerPolicy="strict-origin-when-cross-origin"
@@ -261,14 +352,45 @@ function LightboxMedia({ moment }: { moment: MomentEntry }) {
   }
 
   return (
-    <div className="relative aspect-[16/10] bg-drafting-grid border-b border-hairline flex items-center justify-center">
+    <div
+      className={cn(
+        "relative w-full border-b border-hairline flex items-center justify-center overflow-hidden",
+        moment.imageSrc
+          ? "h-[min(64vh,600px)] bg-[#050506]"
+          : "aspect-[16/9] bg-drafting-grid"
+      )}
+    >
       {moment.imageSrc ? (
-        <Image
-          src={moment.imageSrc}
-          alt={moment.title}
-          fill
-          className="object-cover"
-        />
+        failed ? (
+          <div className="px-6 text-center space-y-2">
+            <div className="font-mono text-xs uppercase tracking-[0.14em] text-accent">
+              Unable to load photo
+            </div>
+            <p className="font-mono text-[11px] text-ink-muted">
+              Check your connection or try reopening this frame.
+            </p>
+          </div>
+        ) : (
+          <>
+            {!loaded ? <MediaLoadingOverlay label="Loading media..." /> : null}
+            <Image
+              src={moment.imageSrc}
+              alt={moment.title}
+              fill
+              priority
+              sizes="(max-width: 768px) 95vw, 896px"
+              onLoad={() => setLoaded(true)}
+              onError={() => {
+                setLoaded(true);
+                setFailed(true);
+              }}
+              className={cn(
+                "object-contain transition-opacity duration-300",
+                loaded ? "opacity-100" : "opacity-0"
+              )}
+            />
+          </>
+        )
       ) : (
         <div className="px-6 text-center space-y-2">
           <div className="font-mono text-xs uppercase tracking-[0.14em] text-ink">
