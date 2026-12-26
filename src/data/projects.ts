@@ -87,9 +87,9 @@ export const projects: ProjectWorkEnvironment[] = [
         badge: "Investment Operations · Product",
         role: "Forward Deployed & Product Engineer",
         problem:
-          "Investment teams managed applications across ad-hoc spreadsheets, fragmented deal views, and inconsistent review habits—slowing down screening and funding decisions.",
+          "Investment teams managed applications across ad-hoc spreadsheets, fragmented deal views, and inconsistent review habits, slowing down screening and funding decisions.",
         contributions: [
-          "Mapped out investment teams' day-to-day processes and turned them into standardized workflows—making applications easier to manage and helping teams make better decisions faster.",
+          "Mapped out investment teams' day-to-day processes and turned them into standardized workflows, making applications easier to manage and helping teams make better decisions faster.",
           "Built and maintained the Kanban feature in the system to help users stay organized as they work across different deals and products.",
           "Unified meeting workspaces, deal decision timelines, and inline organisation search so analysts keep full deal context during reviews.",
         ],
@@ -193,7 +193,7 @@ export const projects: ProjectWorkEnvironment[] = [
         problem:
           "Investment analysts spent hours manually synthesizing deal documents into screening memos and due diligence papers, while ad-hoc AI prompts became difficult to maintain across deals.",
         contributions: [
-          "Built a harness agentic system that lets users query cross-deal data and platform capabilities—making Vula's agentic system standardized and maintainable.",
+          "Built a harness agentic system that lets users query cross-deal data and platform capabilities, making Vula's agentic system standardized and maintainable.",
           "Built AI features that draft screening and due diligence papers and maintain a running report on each deal.",
           "Structured context retrieval, typed tool boundaries, and observability so AI outputs stay grounded in real deal records.",
         ],
@@ -276,7 +276,7 @@ export const projects: ProjectWorkEnvironment[] = [
           },
           {
             decision: "Maintain a running report per deal rather than one-off static drafts",
-            why: "Deal context evolves across calls and documents—keeping reports continuously updated saves analysts repeated manual rewrites.",
+            why: "Deal context evolves across calls and documents, so keeping reports continuously updated saves analysts repeated manual rewrites.",
           },
         ],
       },
@@ -286,7 +286,7 @@ export const projects: ProjectWorkEnvironment[] = [
         badge: "Webhooks · Sync Automations",
         role: "Backend & Forward Deployed Engineer",
         problem:
-          "Clients already relied on external CRMs and meeting tools. Without automated syncing, teams had to duplicate deal updates manually—or risked overwriting analyst notes with naive syncs.",
+          "Clients already relied on external CRMs and meeting tools. Without automated syncing, teams had to duplicate deal updates manually or risked overwriting analyst notes with naive syncs.",
         contributions: [
           "Integrated clients' CRM and meeting tools with Vula through webhooks and automations so deal data stays in sync without manual entry.",
           "Engineered diff-only bi-directional CRM synchronization that updates changed structured fields while protecting manual analyst notes from accidental overwrite.",
@@ -394,7 +394,7 @@ export const projects: ProjectWorkEnvironment[] = [
         problem:
           "Shipping fast across complex deal workspaces and funding forms risked UI regressions and made it slow to review or demo new interface states in isolation.",
         contributions: [
-          "Introduced and integrated Storybook so components can be tested in isolation—building a team culture where engineers use Storybook to test and demo new features.",
+          "Introduced and integrated Storybook so components can be tested in isolation, building a team culture where engineers use Storybook to test and demo new features.",
           "Introduced Playwright into the team's tooling for end-to-end testing, strengthening maintainability and product reliability.",
           "Paired component stories and E2E suites with pre-commit checks so regressions are caught before reaching partner teams.",
         ],
@@ -486,7 +486,7 @@ export const projects: ProjectWorkEnvironment[] = [
           },
           {
             decision: "Introduce Playwright for real browser end-to-end coverage",
-            why: "Unit tests alone miss real multi-step workflow breaks—Playwright protects critical deal and application journeys.",
+            why: "Unit tests alone miss real multi-step workflow breaks; Playwright protects critical deal and application journeys.",
           },
         ],
       },
@@ -751,7 +751,7 @@ export const projects: ProjectWorkEnvironment[] = [
     role: "Creator & Solo Full-Stack Engineer",
     impactBadge: "SQL & 2-user Playwright E2E verified",
     summary:
-      "SwapShelf is an open mobile web app that lets console gamers swap, lend, or fairly sell physical game discs directly with other gamers—without vendor markups.",
+      "SwapShelf is an open mobile web app that lets console gamers swap, lend, or fairly sell physical game discs directly with other gamers, without vendor markups.",
     highlights: [
       "Atomic trade_action() RPC",
       "Supabase RLS",
@@ -810,7 +810,7 @@ export const projects: ProjectWorkEnvironment[] = [
               label: "trade_action() Postgres RPC",
               sublabel: "Single Atomic Gatekeeper",
               detail:
-                "Every state transition executes through one transactional SQL function—no client-side spoofing.",
+                "Every state transition executes through one transactional SQL function, with no client-side spoofing.",
               kind: "process",
               row: 2,
               col: "center",

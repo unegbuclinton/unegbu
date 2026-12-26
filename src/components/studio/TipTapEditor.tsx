@@ -373,7 +373,7 @@ export function TipTapEditor({
       {/* Bottom Hint Bar */}
       <div className="px-4 py-2 border-t border-hairline bg-surface/60 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] text-ink-muted">
         <span>
-          Drag &amp; drop photos, paste screenshots (⌘V), or click Add Image —
+          Drag &amp; drop photos, paste screenshots (⌘V), or click Add Image.
           uploaded directly to Supabase Storage (up to 10 MB).
         </span>
       </div>

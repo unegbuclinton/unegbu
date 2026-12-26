@@ -262,7 +262,7 @@ export function ProjectDossierDrawer({
 
                     <div>
                       <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted mb-3">
-                        Personal Contributions — {activeSubsection.label}
+                        Personal Contributions: {activeSubsection.label}
                       </div>
                       <ul className="space-y-2.5">
                         {activeSubsection.contributions.map((item, idx) => (

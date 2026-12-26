@@ -96,7 +96,7 @@ export function SelectedWorkSection() {
                 </span>
               </>
             }
-            description="What each organisation or product does, followed by the systems, workflows, and engineering tooling I personally built—with live decision-flow diagrams."
+            description="What each organisation or product does, followed by the systems, workflows, and engineering tooling I personally built, with live decision-flow diagrams."
           />
         </div>
 
@@ -157,7 +157,7 @@ export function SelectedWorkSection() {
                     {project.subsections.length > 1 ? (
                       <div className="mt-5 pt-4 border-t border-hairline">
                         <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted mb-2.5">
-                          My contributions at {project.title} — click to inspect
+                          My contributions at {project.title}. Click to inspect
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                           {project.subsections.map((sub, subIdx) => {

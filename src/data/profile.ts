@@ -32,7 +32,7 @@ export const profile = {
   },
   availability: {
     active: true,
-    label: "Open to select conversations",
+    label: "Open to new roles and projects",
     detail: "Senior Engineering · Forward Deployed · Applied AI",
   } satisfies AvailabilityConfig,
   email: "unegbuclinton5@gmail.com",
@@ -62,7 +62,7 @@ export const profile = {
   highlights: [
     {
       value: "Production Engineering",
-      label: "Building and shipping across Vula's backend, partner portal, and applicant-facing systems.",
+      label: "Building and running production backends, partner portals, and customer-facing products.",
     },
     {
       value: "End-to-End Ownership",
@@ -74,7 +74,7 @@ export const profile = {
     },
   ],
   about: {
-    lead: "Good software starts by watching how people actually work—then removing the friction without breaking their trust.",
+    lead: "Good software starts by watching how people actually work, then removing the friction without breaking their trust.",
     paragraphs: [
       "I'm Clinton, a Software Engineer and Forward Deployed Engineer based in Lagos. I turn complex operational problems into reliable software and own the work end to end, from understanding the workflow to shipping the backend, interface, integrations, and AI features that solve it.",
       "I start with how people actually work, protect the data they depend on, and build systems that hold up after launch, with clear failure modes and firm guardrails around automation.",
@@ -87,9 +87,9 @@ export const profile = {
     body: "Open to conversations around software engineering, Forward Deployed Engineering, applied AI systems, and hard technical problems.",
   },
   seo: {
-    title: "Clinton Unegbu — Software Engineer & Forward Deployed Engineer",
+    title: "Clinton Unegbu | Software Engineer & Forward Deployed Engineer",
     description:
-      "I turn complex problems into working software. Portfolio of Clinton Unegbu — Software Engineer, Forward Deployed Engineer, and AI Systems Builder in Lagos, Nigeria.",
+      "I turn complex problems into working software. Portfolio of Clinton Unegbu, Software Engineer, Forward Deployed Engineer, and AI Systems Builder in Lagos, Nigeria.",
     siteUrl: "https://clintonunegbu.dev",
   },
 } as const;

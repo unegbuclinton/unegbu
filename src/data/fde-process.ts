@@ -29,7 +29,7 @@ export const fdeStages: FdeStage[] = [
     title: "Discover",
     shortTag: "Understand the Workflow",
     narrative:
-      "In the discovery phase, I sit directly with the team to understand how they actually work—their spreadsheets, forwarded emails, and the quiet workarounds nobody writes into a ticket.",
+      "In the discovery phase, I sit directly with the team to understand how they actually work: their spreadsheets, forwarded emails, and the quiet workarounds nobody writes into a ticket.",
     deliverable: "Workflow Map",
     x: 102,
     y: 58,
@@ -41,7 +41,7 @@ export const fdeStages: FdeStage[] = [
     title: "Diagnose",
     shortTag: "Identify the Real Problem",
     narrative:
-      "I dig into the real APIs, schemas, and failure modes so I'm solving the structural bottleneck—not just slapping UI on top of a broken process.",
+      "I dig into the real APIs, schemas, and failure modes so I'm solving the structural bottleneck, not just slapping UI on top of a broken process.",
     deliverable: "Constraint Audit",
     x: 262,
     y: 204,
@@ -53,7 +53,7 @@ export const fdeStages: FdeStage[] = [
     title: "Design",
     shortTag: "Define the Solution",
     narrative:
-      "I turn one partner's messy reality into a clean, configurable contract—deciding clearly where automation should run and where humans keep final control.",
+      "I turn one partner's messy reality into a clean, configurable contract, deciding clearly where automation should run and where humans keep final control.",
     deliverable: "Integration Spec",
     x: 422,
     y: 58,
@@ -65,7 +65,7 @@ export const fdeStages: FdeStage[] = [
     title: "Build",
     shortTag: "Build and Validate",
     narrative:
-      "I build and wire working vertical slices across backend, database, and UI early—so stakeholders react to real behaviour instead of abstract slides.",
+      "I build and wire working vertical slices across backend, database, and UI early, so stakeholders react to real behaviour instead of abstract slides.",
     deliverable: "Tested Slice",
     x: 578,
     y: 204,
@@ -77,7 +77,7 @@ export const fdeStages: FdeStage[] = [
     title: "Deploy",
     shortTag: "Ship to Production",
     narrative:
-      "I roll out into live environments with OpenTelemetry traces, failure alerts, and safe fallbacks—so we see issues before the team ever feels them.",
+      "I roll out into live environments with OpenTelemetry traces, failure alerts, and safe fallbacks, so we see issues before the team ever feels them.",
     deliverable: "Live Release",
     x: 738,
     y: 58,
@@ -112,7 +112,7 @@ export const fdeThreads: FdeThread[] = [
     to: "design",
     label: "Set boundaries",
     narrative:
-      "Between Diagnose and Design, I filter out noise—separating the 20% of technical changes that remove 80% of daily pain and avoiding brittle one-off partner hacks.",
+      "Between Diagnose and Design, I filter out noise, separating the 20% of technical changes that remove 80% of daily pain and avoiding brittle one-off partner hacks.",
   },
   {
     id: "design-build",
@@ -136,6 +136,6 @@ export const fdeThreads: FdeThread[] = [
     to: "iterate",
     label: "Close the loop",
     narrative:
-      "Once live, I compare real telemetry and candid team feedback against the original problem—iterating fast until the old spreadsheet workaround disappears for good.",
+      "Once live, I compare real telemetry and candid team feedback against the original problem, iterating fast until the old spreadsheet workaround disappears for good.",
   },
 ];

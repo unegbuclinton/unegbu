@@ -55,7 +55,7 @@ export const moments: MomentEntry[] = [
     location: "Partner Sessions",
     date: "2026",
     caption:
-      "Mapping live workflows with stakeholders before opening an editor—where the best architecture starts.",
+      "Mapping live workflows with stakeholders before opening an editor, which is where the best architecture starts.",
     aspect: "landscape",
   },
   {
