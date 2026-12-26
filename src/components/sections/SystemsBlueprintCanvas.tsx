@@ -27,117 +27,129 @@ interface SimulatorMode {
 const MODES: SimulatorMode[] = [
   {
     id: "systems",
-    label: "Systems",
-    scenario: "CRM & Webhook Sync",
+    label: "System Design",
+    scenario: "Architecting systems that scale and work reliably.",
     steps: [
       {
-        id: "inlet",
+        id: "frontend",
         num: "01",
-        label: "Signed Inlet",
-        tech: "HMAC · Webhook",
-        signal: "Verify signature and deduplicate delivery ID before touching state.",
+        label: "Frontend Applications",
+        tech: "UI · State",
+        signal:
+          "Interfaces built for complex workflows, clear state boundaries, and fast iteration.",
         hitAt: 0.08,
       },
       {
-        id: "engine",
+        id: "backend",
         num: "02",
-        label: "Bun / TS Core",
-        tech: "Diff Guard",
-        signal: "Compute field-level diffs and protect analyst-authored CRM notes.",
+        label: "Backend Services & APIs",
+        tech: "APIs · Contracts",
+        signal:
+          "Type-safe services, webhook verification, and clean third-party integrations.",
         hitAt: 0.36,
       },
       {
-        id: "state",
+        id: "data",
         num: "03",
-        label: "Postgres + BullMQ",
-        tech: "Prisma · Redis",
-        signal: "Commit atomically and dispatch retry-safe async sync workers.",
+        label: "Data & Persistence",
+        tech: "Postgres · Models",
+        signal:
+          "Relational schemas, transactional state machines, and audit-safe persistence.",
         hitAt: 0.68,
       },
       {
-        id: "surface",
+        id: "infra",
         num: "04",
-        label: "Partner Portal",
-        tech: "React · Faro",
-        signal: "Surface live timeline updates cleanly without clobbering manual work.",
+        label: "Infrastructure & Workers",
+        tech: "Queues · Async",
+        signal:
+          "Background processing, retry-safe workers, telemetry, and dependable deployments.",
         hitAt: 0.94,
       },
     ],
   },
   {
     id: "ai",
-    label: "AI Pipeline",
-    scenario: "Grounded Intelligence",
+    label: "Applied AI",
+    scenario: "Turning AI capabilities into useful products.",
     steps: [
       {
-        id: "docs",
+        id: "llms",
         num: "01",
-        label: "Source Docs",
-        tech: "PDF · Notes",
-        signal: "Chunk documents deterministically with file provenance attached.",
+        label: "LLMs & Orchestration",
+        tech: "Models · Routing",
+        signal:
+          "Structured outputs, model orchestration, and deterministic fallback paths.",
         hitAt: 0.08,
       },
       {
-        id: "orchestrator",
+        id: "agents",
         num: "02",
-        label: "Agent Graph",
-        tech: "Mastra · MCP",
-        signal: "Run structured tool calls constrained by typed schemas.",
+        label: "Agents & Tool Calling",
+        tech: "MCP · Guardrails",
+        signal:
+          "Scoped tool-calling workflows executing real actions under typed contracts.",
         hitAt: 0.36,
       },
       {
-        id: "guard",
+        id: "context",
         num: "03",
-        label: "Evals & Traces",
-        tech: "OTel · Fallback",
-        signal: "Check output quality with traces and deterministic fallback paths.",
+        label: "Context & Retrieval",
+        tech: "RAG · Provenance",
+        signal:
+          "Inspectable document chunking and retrieval pipelines grounded in business data.",
         hitAt: 0.68,
       },
       {
-        id: "human",
+        id: "automation",
         num: "04",
-        label: "Operator View",
-        tech: "Human-in-Loop",
-        signal: "Deliver cited briefs ready for fast, high-trust human decisions.",
+        label: "Workflow Automation",
+        tech: "Operations",
+        signal:
+          "Integrating AI into day-to-day business workflows with traceable human oversight.",
         hitAt: 0.94,
       },
     ],
   },
   {
     id: "fde",
-    label: "FDE Loop",
-    scenario: "Field → Production",
+    label: "FDE",
+    scenario: "Bridging business problems and engineering execution.",
     steps: [
       {
-        id: "discover",
+        id: "identify",
         num: "01",
-        label: "Field Discovery",
-        tech: "Real Workflows",
-        signal: "Watch real spreadsheets, habits, and where manual friction lives.",
+        label: "Problem Identification",
+        tech: "Discovery",
+        signal:
+          "Working closely with teams to uncover real operational bottlenecks and constraints.",
         hitAt: 0.08,
       },
       {
-        id: "contract",
+        id: "architecture",
         num: "02",
-        label: "Clean Contract",
-        tech: "Config > Hacks",
-        signal: "Turn partner complexity into reusable platform configuration.",
+        label: "Solution Architecture",
+        tech: "Design",
+        signal:
+          "Turning customer requirements into clean, configurable product capabilities.",
         hitAt: 0.36,
       },
       {
-        id: "ship",
+        id: "implementation",
         num: "03",
-        label: "Vertical Slice",
-        tech: "API + DB + UI",
-        signal: "Ship tested end-to-end behaviour into live staging quickly.",
+        label: "Implementation & Integration",
+        tech: "Execution",
+        signal:
+          "Building across APIs, data layers, UIs, and external systems end-to-end.",
         hitAt: 0.68,
       },
       {
-        id: "iterate",
+        id: "deployment",
         num: "04",
-        label: "Live Adoption",
-        tech: "Telemetry",
-        signal: "Read production usage signals and refine until adoption sticks.",
+        label: "Deployment & Iteration",
+        tech: "Feedback Loop",
+        signal:
+          "Shipping into live environments and improving continuously from real-world usage.",
         hitAt: 0.94,
       },
     ],
@@ -314,9 +326,11 @@ export function SystemsBlueprintCanvas() {
 
       {/* Circuit Canvas */}
       <div className="bg-drafting-grid p-4 sm:p-6">
-        <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted mb-4">
-          <span>{mode.scenario}</span>
-          <span>Live trace · Click any node</span>
+        <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+          <p className="text-xs text-ink-secondary">{mode.scenario}</p>
+          <span className="font-mono text-[10px] uppercase tracking-[0.13em] text-ink-muted shrink-0">
+            Click any node
+          </span>
         </div>
 
         <div className="relative">
@@ -444,7 +458,7 @@ export function SystemsBlueprintCanvas() {
                     </span>
                   </div>
                   <div className="mt-1.5 flex items-center justify-between gap-2">
-                    <span className="text-sm font-medium text-ink">
+                    <span className="text-[13px] font-medium leading-snug text-ink">
                       {step.label}
                     </span>
                     <span className="relative flex h-2 w-2 shrink-0">
