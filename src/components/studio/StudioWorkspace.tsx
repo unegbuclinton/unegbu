@@ -180,12 +180,17 @@ export function StudioWorkspace({
       }
 
       try {
-        const { path, token, publicUrl } = await createSignedImageUploadAction({
+        const res = await createSignedImageUploadAction({
           folder,
           contentType: file.type,
           size: file.size,
         });
+        if (!res.ok) {
+          flashNotice("err", res.error);
+          return null;
+        }
 
+        const { path, token, publicUrl } = res.data;
         const { error: uploadError } = await supabase.storage
           .from(MEDIA_BUCKET)
           .uploadToSignedUrl(path, token, file, {
@@ -193,16 +198,14 @@ export function StudioWorkspace({
           });
 
         if (uploadError) {
-          throw new Error(uploadError.message);
+          flashNotice("err", uploadError.message);
+          return null;
         }
 
         flashNotice("ok", "Image uploaded to Supabase Storage.");
         return publicUrl;
-      } catch (err) {
-        flashNotice(
-          "err",
-          err instanceof Error ? err.message : "Image upload failed."
-        );
+      } catch {
+        flashNotice("err", "Image upload failed. Please try again.");
         return null;
       }
     },
@@ -261,7 +264,7 @@ export function StudioWorkspace({
 
     setSaving(true);
     try {
-      const saved = await saveDiscoursePostAction({
+      const res = await saveDiscoursePostAction({
         id: postDraft.id || undefined,
         slug: postDraft.slug || undefined,
         title: postDraft.title,
@@ -275,6 +278,12 @@ export function StudioWorkspace({
         externalHref: postDraft.externalHref,
       });
 
+      if (!res.ok) {
+        flashNotice("err", res.error);
+        return;
+      }
+
+      const saved = res.data;
       const mapped: StudioPostRow = {
         id: saved.id as string,
         slug: saved.slug as string,
@@ -301,11 +310,8 @@ export function StudioWorkspace({
         publishState ? "Published to Discourse." : "Draft saved."
       );
       router.refresh();
-    } catch (err) {
-      flashNotice(
-        "err",
-        err instanceof Error ? err.message : "Failed to save post."
-      );
+    } catch {
+      flashNotice("err", "Failed to save post. Please try again.");
     } finally {
       setSaving(false);
     }
@@ -325,17 +331,18 @@ export function StudioWorkspace({
 
     setSaving(true);
     try {
-      await deleteDiscoursePostAction(id);
+      const res = await deleteDiscoursePostAction(id);
+      if (!res.ok) {
+        flashNotice("err", res.error);
+        return;
+      }
       const remaining = posts.filter((p) => p.id !== id);
       setPosts(remaining);
       selectPost(remaining[0] ?? EMPTY_POST);
       flashNotice("ok", "Post deleted.");
       router.refresh();
-    } catch (err) {
-      flashNotice(
-        "err",
-        err instanceof Error ? err.message : "Failed to delete post."
-      );
+    } catch {
+      flashNotice("err", "Failed to delete post. Please try again.");
     } finally {
       setSaving(false);
     }
@@ -385,7 +392,7 @@ export function StudioWorkspace({
 
     setSaving(true);
     try {
-      const saved = await saveStoryMomentAction({
+      const res = await saveStoryMomentAction({
         id: momentDraft.id || undefined,
         tag: momentDraft.tag,
         title: momentDraft.title,
@@ -396,6 +403,12 @@ export function StudioWorkspace({
         published: momentDraft.published,
       });
 
+      if (!res.ok) {
+        flashNotice("err", res.error);
+        return;
+      }
+
+      const saved = res.data;
       const mapped: StudioMomentRow = {
         id: saved.id as string,
         tag: saved.tag as MomentEntry["tag"],
@@ -419,11 +432,8 @@ export function StudioWorkspace({
         mapped.published ? "Story moment published." : "Story moment saved as draft."
       );
       router.refresh();
-    } catch (err) {
-      flashNotice(
-        "err",
-        err instanceof Error ? err.message : "Failed to save moment."
-      );
+    } catch {
+      flashNotice("err", "Failed to save moment. Please try again.");
     } finally {
       setSaving(false);
     }
@@ -440,16 +450,17 @@ export function StudioWorkspace({
 
     setSaving(true);
     try {
-      await deleteStoryMomentAction(id);
+      const res = await deleteStoryMomentAction(id);
+      if (!res.ok) {
+        flashNotice("err", res.error);
+        return;
+      }
       setMoments((prev) => prev.filter((m) => m.id !== id));
       if (momentDraft.id === id) setMomentDraft(EMPTY_MOMENT);
       flashNotice("ok", "Moment deleted.");
       router.refresh();
-    } catch (err) {
-      flashNotice(
-        "err",
-        err instanceof Error ? err.message : "Failed to delete moment."
-      );
+    } catch {
+      flashNotice("err", "Failed to delete moment. Please try again.");
     } finally {
       setSaving(false);
     }

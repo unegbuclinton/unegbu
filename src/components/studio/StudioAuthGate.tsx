@@ -37,12 +37,14 @@ export function StudioAuthGate({
     setLoading(true);
     try {
       const res = await requestStudioMagicLinkAction(email);
+      if (!res.ok) {
+        setError(res.error);
+        return;
+      }
       setSent(true);
-      setMessage(res.message);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Could not send sign-in link."
-      );
+      setMessage(res.data.message);
+    } catch {
+      setError("Could not reach the server. Please try again.");
     } finally {
       setLoading(false);
     }
