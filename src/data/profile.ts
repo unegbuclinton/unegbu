@@ -32,7 +32,7 @@ export const profile = {
   },
   availability: {
     active: true,
-    label: "Have something interesting? Let's talk.",
+    label: "Building something interesting? Let's talk.",
     detail: "Senior Engineering · Forward Deployed · Applied AI",
   } satisfies AvailabilityConfig,
   email: "unegbuclinton5@gmail.com",
