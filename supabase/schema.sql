@@ -91,6 +91,13 @@ create table if not exists public.story_moments (
   created_at timestamptz not null default now()
 );
 
+-- Optional YouTube video per moment (image_url then acts as a custom cover).
+alter table public.story_moments
+  add column if not exists video_url text;
+alter table public.story_moments
+  add column if not exists video_orientation text not null default 'landscape'
+    check (video_orientation in ('landscape', 'portrait'));
+
 alter table public.story_moments enable row level security;
 
 drop policy if exists "Public can read published story moments" on public.story_moments;

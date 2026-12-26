@@ -13,6 +13,12 @@ import {
 } from "@/lib/urls";
 import type { DiscourseCategory } from "@/data/discourse";
 import type { MomentEntry } from "@/data/moments";
+import {
+  canonicalYouTubeUrl,
+  normalizeOrientation,
+  parseYouTubeUrl,
+  type VideoOrientation,
+} from "@/lib/youtube";
 
 export type ActionResult<T> =
   | { ok: true; data: T }
@@ -282,7 +288,52 @@ export interface SaveMomentPayload {
   momentDate: string;
   caption: string;
   imageUrl?: string | null;
+  /**
+   * YouTube link, or "" to remove the video. Leave undefined to not touch the
+   * video columns (Studio does this until the video migration has been run).
+   */
+  videoUrl?: string;
+  videoOrientation?: VideoOrientation;
   published: boolean;
+}
+
+/**
+ * Asks YouTube's oEmbed endpoint whether the video exists and allows embedding.
+ * Unlisted videos pass; private, deleted and embed-disabled ones do not.
+ * A network failure is not treated as a rejection, so YouTube being slow
+ * never blocks saving a moment.
+ */
+async function checkYouTubeEmbeddable(
+  canonicalUrl: string
+): Promise<string | null> {
+  try {
+    const res = await fetch(
+      `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(canonicalUrl)}`,
+      { signal: AbortSignal.timeout(5000), cache: "no-store" }
+    );
+    if (res.ok) return null;
+    if (res.status === 401 || res.status === 403) {
+      return "This video does not allow embedding. In YouTube Studio, open the video → Show more → turn on \"Allow embedding\".";
+    }
+    if (res.status === 404 || res.status === 400) {
+      return "YouTube could not find this video. Check that it is Unlisted or Public (not Private) and finished processing.";
+    }
+    console.warn("[studio:youtube] unexpected oEmbed status", res.status);
+    return null;
+  } catch (err) {
+    console.warn("[studio:youtube] oEmbed check skipped:", err);
+    return null;
+  }
+}
+
+function momentSaveError(
+  error: { code?: string; message?: string } | null,
+  fallback: string
+): string {
+  if (error?.code === "PGRST204" || error?.code === "42703") {
+    return "Video columns are missing in Supabase. Run the story_moments video migration from supabase/schema.sql in the SQL Editor, then try again.";
+  }
+  return error?.message || fallback;
 }
 
 export async function saveStoryMomentAction(
@@ -305,7 +356,7 @@ export async function saveStoryMomentAction(
     };
   }
 
-  const record = {
+  const record: Record<string, unknown> = {
     tag: payload.tag,
     title,
     location: payload.location.trim() || "Lagos, Nigeria",
@@ -314,6 +365,28 @@ export async function saveStoryMomentAction(
     image_url: safeImageUrl,
     published: Boolean(payload.published),
   };
+
+  if (payload.videoUrl !== undefined) {
+    const rawVideo = payload.videoUrl.trim();
+    if (rawVideo) {
+      const parsed = parseYouTubeUrl(rawVideo);
+      if (!parsed) {
+        return {
+          ok: false,
+          error:
+            "That doesn't look like a YouTube video link. Use the link from YouTube's Share button.",
+        };
+      }
+      const canonical = canonicalYouTubeUrl(parsed);
+      const embedError = await checkYouTubeEmbeddable(canonical);
+      if (embedError) return { ok: false, error: embedError };
+      record.video_url = canonical;
+      record.video_orientation = normalizeOrientation(payload.videoOrientation);
+    } else {
+      record.video_url = null;
+      record.video_orientation = "landscape";
+    }
+  }
 
   if (payload.id) {
     const { data, error } = await supabase
@@ -324,7 +397,7 @@ export async function saveStoryMomentAction(
       .single();
 
     if (error || !data) {
-      return { ok: false, error: error?.message || "Failed to update moment." };
+      return { ok: false, error: momentSaveError(error, "Failed to update moment.") };
     }
     revalidatePath("/");
     revalidatePath("/studio");
@@ -338,7 +411,7 @@ export async function saveStoryMomentAction(
     .single();
 
   if (error || !data) {
-    return { ok: false, error: error?.message || "Failed to create moment." };
+    return { ok: false, error: momentSaveError(error, "Failed to create moment.") };
   }
   revalidatePath("/");
   revalidatePath("/studio");
