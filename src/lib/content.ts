@@ -8,6 +8,7 @@ import { moments as staticMoments, type MomentEntry } from "@/data/moments";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { sanitizeDiscourseHtml } from "@/lib/sanitize";
 import { sanitizeHttpUrl, sanitizeMediaUrl } from "@/lib/urls";
+import { normalizeOrientation, parseYouTubeUrl } from "@/lib/youtube";
 
 export interface DiscoursePostItem extends DiscourseEntry {
   id?: string;
@@ -95,19 +96,44 @@ export async function getPublishedDiscourse(): Promise<DiscoursePostItem[]> {
   }
 }
 
+export const MOMENT_COLUMNS =
+  "id, tag, title, location, moment_date, caption, image_url, sort_order, published";
+export const MOMENT_VIDEO_COLUMNS = "video_url, video_orientation";
+/** Postgres `undefined_column`: the video migration has not been run yet. */
+export const UNDEFINED_COLUMN = "42703";
+
+function toMomentVideo(
+  videoUrl: unknown,
+  orientation: unknown
+): MomentEntry["video"] {
+  const parsed = parseYouTubeUrl(typeof videoUrl === "string" ? videoUrl : null);
+  if (!parsed) return undefined;
+  return {
+    youtubeId: parsed.id,
+    start: parsed.start || undefined,
+    orientation: normalizeOrientation(orientation),
+  };
+}
+
 export async function getPublishedMoments(): Promise<StoryMomentItem[]> {
   try {
     const supabase = createPublicSupabaseClient();
     if (!supabase) return staticMoments;
 
-    const { data, error } = await supabase
-      .from("story_moments")
-      .select(
-        "id, tag, title, location, moment_date, caption, image_url, sort_order, published"
-      )
-      .eq("published", true)
-      .order("sort_order", { ascending: true })
-      .order("created_at", { ascending: false });
+    const query = (columns: string) =>
+      supabase
+        .from("story_moments")
+        .select(columns)
+        .eq("published", true)
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: false })
+        .returns<Record<string, unknown>[]>();
+
+    let { data, error } = await query(`${MOMENT_COLUMNS}, ${MOMENT_VIDEO_COLUMNS}`);
+    // Video columns not migrated yet (supabase/schema.sql): keep serving photos.
+    if (error?.code === UNDEFINED_COLUMN) {
+      ({ data, error } = await query(MOMENT_COLUMNS));
+    }
 
     if (error || !data) {
       return staticMoments;
@@ -122,6 +148,7 @@ export async function getPublishedMoments(): Promise<StoryMomentItem[]> {
       date: (row.moment_date as string) || "2026",
       caption: (row.caption as string) || "",
       imageSrc: sanitizeMediaUrl(row.image_url as string | null) ?? undefined,
+      video: toMomentVideo(row.video_url, row.video_orientation),
       aspect: idx % 2 === 0 ? "landscape" : "portrait",
       published: true,
       sortOrder: (row.sort_order as number) ?? idx,

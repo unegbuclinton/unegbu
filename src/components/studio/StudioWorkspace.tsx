@@ -9,6 +9,8 @@ import {
   Camera,
   Check,
   Database,
+  Film,
+  ImageIcon,
   LogOut,
   Plus,
   Save,
@@ -20,6 +22,11 @@ import type { MomentEntry } from "@/data/moments";
 import { TipTapEditor } from "@/components/studio/TipTapEditor";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import { MEDIA_BUCKET } from "@/lib/supabase/config";
+import {
+  parseYouTubeUrl,
+  type VideoOrientation,
+} from "@/lib/youtube";
+import { VideoThumbnail } from "@/components/story/VideoThumbnail";
 import {
   createSignedImageUploadAction,
   deleteDiscoursePostAction,
@@ -50,9 +57,14 @@ export interface StudioMomentRow {
   location: string;
   momentDate: string;
   caption: string;
+  /** Photo moments: the photo. Video moments: optional custom cover. */
   imageUrl: string;
+  videoUrl: string;
+  videoOrientation: VideoOrientation;
   published: boolean;
 }
+
+type MomentMedia = "photo" | "video";
 
 const DISCOURSE_CATEGORIES: DiscourseCategory[] = [
   "Engineering",
@@ -90,6 +102,8 @@ const EMPTY_MOMENT: StudioMomentRow = {
   momentDate: "2026",
   caption: "",
   imageUrl: "",
+  videoUrl: "",
+  videoOrientation: "landscape",
   published: true,
 };
 
@@ -97,10 +111,13 @@ export function StudioWorkspace({
   mode,
   initialPosts,
   initialMoments,
+  videoColumnsMissing = false,
 }: {
   mode: "live" | "preview";
   initialPosts: StudioPostRow[];
   initialMoments: StudioMomentRow[];
+  /** True until the story_moments video migration has been run in Supabase. */
+  videoColumnsMissing?: boolean;
 }) {
   const router = useRouter();
   const [activeTab, setActiveTab] = React.useState<"discourse" | "story">(
@@ -118,6 +135,26 @@ export function StudioWorkspace({
   );
   const [momentDraft, setMomentDraft] =
     React.useState<StudioMomentRow>(EMPTY_MOMENT);
+  const [momentMedia, setMomentMedia] = React.useState<MomentMedia>("photo");
+
+  /** Loads a moment into the form (or clears it), keeping the Photo/Video switch in sync. */
+  const openMomentDraft = (moment: StudioMomentRow) => {
+    setMomentDraft(moment);
+    setMomentMedia(moment.videoUrl ? "video" : "photo");
+  };
+
+  const parsedVideo =
+    momentMedia === "video" ? parseYouTubeUrl(momentDraft.videoUrl) : null;
+
+  const handleVideoUrlChange = (value: string) => {
+    const parsed = parseYouTubeUrl(value);
+    setMomentDraft((prev) => ({
+      ...prev,
+      videoUrl: value,
+      // Shorts are always vertical; other links keep whatever was chosen.
+      videoOrientation: parsed?.isShort ? "portrait" : prev.videoOrientation,
+    }));
+  };
 
   const [saving, setSaving] = React.useState(false);
   const [uploadingPhoto, setUploadingPhoto] = React.useState(false);
@@ -372,17 +409,26 @@ export function StudioWorkspace({
       flashNotice("err", "Add a title for this moment.");
       return;
     }
+    if (momentMedia === "video" && !parsedVideo) {
+      flashNotice(
+        "err",
+        "Paste a YouTube video link (from YouTube's Share button)."
+      );
+      return;
+    }
+    // Switching a moment to Photo removes its video.
+    const videoUrl = momentMedia === "video" ? momentDraft.videoUrl.trim() : "";
 
     if (mode === "preview") {
       const localId = momentDraft.id || `moment-${Date.now()}`;
-      const saved: StudioMomentRow = { ...momentDraft, id: localId };
+      const saved: StudioMomentRow = { ...momentDraft, id: localId, videoUrl };
       setMoments((prev) => {
         const exists = prev.some((m) => m.id === localId);
         return exists
           ? prev.map((m) => (m.id === localId ? saved : m))
           : [saved, ...prev];
       });
-      setMomentDraft(EMPTY_MOMENT);
+      openMomentDraft(EMPTY_MOMENT);
       flashNotice(
         "ok",
         "Moment saved in local preview. Connect Supabase in .env.local to publish live."
@@ -400,6 +446,9 @@ export function StudioWorkspace({
         momentDate: momentDraft.momentDate,
         caption: momentDraft.caption,
         imageUrl: momentDraft.imageUrl || null,
+        // Undefined leaves the video columns alone until they exist.
+        videoUrl: videoColumnsMissing ? undefined : videoUrl,
+        videoOrientation: momentDraft.videoOrientation,
         published: momentDraft.published,
       });
 
@@ -417,6 +466,9 @@ export function StudioWorkspace({
         momentDate: (saved.moment_date as string) || "2026",
         caption: (saved.caption as string) || "",
         imageUrl: (saved.image_url as string) || "",
+        videoUrl: (saved.video_url as string) || "",
+        videoOrientation:
+          saved.video_orientation === "portrait" ? "portrait" : "landscape",
         published: Boolean(saved.published),
       };
 
@@ -426,7 +478,7 @@ export function StudioWorkspace({
           ? prev.map((m) => (m.id === mapped.id ? mapped : m))
           : [mapped, ...prev];
       });
-      setMomentDraft(EMPTY_MOMENT);
+      openMomentDraft(EMPTY_MOMENT);
       flashNotice(
         "ok",
         mapped.published ? "Story moment published." : "Story moment saved as draft."
@@ -444,7 +496,7 @@ export function StudioWorkspace({
 
     if (mode === "preview") {
       setMoments((prev) => prev.filter((m) => m.id !== id));
-      if (momentDraft.id === id) setMomentDraft(EMPTY_MOMENT);
+      if (momentDraft.id === id) openMomentDraft(EMPTY_MOMENT);
       return;
     }
 
@@ -456,7 +508,7 @@ export function StudioWorkspace({
         return;
       }
       setMoments((prev) => prev.filter((m) => m.id !== id));
-      if (momentDraft.id === id) setMomentDraft(EMPTY_MOMENT);
+      if (momentDraft.id === id) openMomentDraft(EMPTY_MOMENT);
       flashNotice("ok", "Moment deleted.");
       router.refresh();
     } catch {
@@ -935,7 +987,7 @@ export function StudioWorkspace({
               {momentDraft.id ? (
                 <button
                   type="button"
-                  onClick={() => setMomentDraft(EMPTY_MOMENT)}
+                  onClick={() => openMomentDraft(EMPTY_MOMENT)}
                   className="font-mono text-[10px] uppercase text-ink-muted hover:text-ink cursor-pointer"
                 >
                   Clear
@@ -943,41 +995,201 @@ export function StudioWorkspace({
               ) : null}
             </div>
 
-            {/* Image Dropzone / Preview */}
-            <div>
-              <input
-                ref={photoInputRef}
-                type="file"
-                accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
-                onChange={handleStoryPhotoPicked}
-                className="hidden"
-              />
-              <button
-                type="button"
-                onClick={() => photoInputRef.current?.click()}
-                disabled={uploadingPhoto}
-                className="w-full aspect-[16/10] border border-dashed border-hairline-strong hover:border-accent bg-drafting-grid rounded-[2px] overflow-hidden relative flex flex-col items-center justify-center gap-2 transition-colors cursor-pointer"
-              >
-                {momentDraft.imageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={momentDraft.imageUrl}
-                    alt={momentDraft.title || "Story preview"}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <>
-                    <Upload className="h-5 w-5 text-accent" />
-                    <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink">
-                      {uploadingPhoto ? "Uploading..." : "Click to upload photo"}
-                    </span>
-                    <span className="font-mono text-[10px] text-ink-muted">
-                      JPG, PNG, WebP · up to 10 MB
-                    </span>
-                  </>
-                )}
-              </button>
+            {/* Media type */}
+            <div
+              role="radiogroup"
+              aria-label="Moment media type"
+              className="grid grid-cols-2 border border-hairline-strong rounded-[2px] overflow-hidden"
+            >
+              {(
+                [
+                  { value: "photo", label: "Photo", Icon: ImageIcon },
+                  { value: "video", label: "YouTube Video", Icon: Film },
+                ] as const
+              ).map(({ value, label, Icon }) => (
+                <button
+                  key={value}
+                  type="button"
+                  role="radio"
+                  aria-checked={momentMedia === value}
+                  onClick={() => setMomentMedia(value)}
+                  className={`inline-flex items-center justify-center gap-2 h-9 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors cursor-pointer ${
+                    momentMedia === value
+                      ? "bg-ink text-canvas"
+                      : "bg-canvas text-ink-secondary hover:text-ink"
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{label}</span>
+                </button>
+              ))}
             </div>
+
+            {/* Shared hidden input: the photo, or a video's custom cover */}
+            <input
+              ref={photoInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
+              onChange={handleStoryPhotoPicked}
+              className="hidden"
+            />
+
+            {momentMedia === "video" ? (
+              videoColumnsMissing ? (
+                <p className="border border-accent/50 bg-accent/5 p-3 font-mono text-[11px] leading-relaxed text-ink-secondary rounded-[2px]">
+                  Video needs two new columns in Supabase. Run the
+                  story_moments video migration from{" "}
+                  <span className="text-ink">supabase/schema.sql</span> in the
+                  SQL Editor, then reload Studio.
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  <div>
+                    <label
+                      htmlFor="moment-video-url"
+                      className="block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted mb-1"
+                    >
+                      YouTube Link
+                    </label>
+                    <input
+                      id="moment-video-url"
+                      type="url"
+                      inputMode="url"
+                      value={momentDraft.videoUrl}
+                      onChange={(e) => handleVideoUrlChange(e.target.value)}
+                      placeholder="https://youtu.be/… or youtube.com/shorts/…"
+                      className="w-full h-9 px-2.5 border border-hairline-strong bg-canvas text-sm text-ink rounded-[2px]"
+                    />
+                    {momentDraft.videoUrl.trim() && !parsedVideo ? (
+                      <p className="mt-1 font-mono text-[10px] text-accent">
+                        Not a YouTube video link. Copy it from YouTube&apos;s
+                        Share button.
+                      </p>
+                    ) : (
+                      <p className="mt-1 font-mono text-[10px] text-ink-muted">
+                        Upload as Unlisted, then paste the Share link.
+                      </p>
+                    )}
+                  </div>
+
+                  <div>
+                    <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted mb-1">
+                      Shape
+                    </span>
+                    <div
+                      role="radiogroup"
+                      aria-label="Video shape"
+                      className="grid grid-cols-2 gap-2"
+                    >
+                      {(
+                        [
+                          { value: "landscape", label: "Landscape 16:9" },
+                          { value: "portrait", label: "Portrait 9:16" },
+                        ] as const
+                      ).map(({ value, label }) => (
+                        <button
+                          key={value}
+                          type="button"
+                          role="radio"
+                          aria-checked={momentDraft.videoOrientation === value}
+                          onClick={() =>
+                            setMomentDraft((prev) => ({
+                              ...prev,
+                              videoOrientation: value,
+                            }))
+                          }
+                          className={`h-8 border font-mono text-[10px] uppercase tracking-[0.12em] rounded-[2px] transition-colors cursor-pointer ${
+                            momentDraft.videoOrientation === value
+                              ? "border-accent text-accent"
+                              : "border-hairline-strong text-ink-secondary hover:text-ink"
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Preview at the homepage card's 4:3 shape */}
+                  <div className="relative aspect-[4/3] w-full border border-hairline-strong bg-drafting-grid rounded-[2px] overflow-hidden">
+                    {parsedVideo ? (
+                      <VideoThumbnail
+                        youtubeId={parsedVideo.id}
+                        orientation={momentDraft.videoOrientation}
+                        coverUrl={momentDraft.imageUrl || null}
+                        alt={momentDraft.title || "Video preview"}
+                      />
+                    ) : (
+                      <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">
+                        <Film className="h-5 w-5 text-accent" aria-hidden="true" />
+                        <span>Paste a link to preview</span>
+                      </div>
+                    )}
+                  </div>
+                  <p className="font-mono text-[10px] text-ink-muted leading-relaxed">
+                    Preview of the homepage card. If the picture looks
+                    squashed or cropped wrong, switch the shape.
+                  </p>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => photoInputRef.current?.click()}
+                      disabled={uploadingPhoto}
+                      className="inline-flex items-center gap-1.5 h-8 px-3 border border-hairline-strong text-ink-secondary hover:text-ink hover:border-ink font-mono text-[10px] uppercase tracking-[0.12em] rounded-[2px] transition-colors cursor-pointer disabled:opacity-45"
+                    >
+                      <Upload className="h-3 w-3" aria-hidden="true" />
+                      <span>
+                        {uploadingPhoto
+                          ? "Uploading..."
+                          : momentDraft.imageUrl
+                            ? "Replace Cover"
+                            : "Custom Cover (Optional)"}
+                      </span>
+                    </button>
+                    {momentDraft.imageUrl ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setMomentDraft((prev) => ({ ...prev, imageUrl: "" }))
+                        }
+                        className="h-8 px-2 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted hover:text-accent cursor-pointer"
+                      >
+                        Use YouTube Thumbnail
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
+              )
+            ) : (
+              <div>
+                <button
+                  type="button"
+                  onClick={() => photoInputRef.current?.click()}
+                  disabled={uploadingPhoto}
+                  className="w-full aspect-[16/10] border border-dashed border-hairline-strong hover:border-accent bg-drafting-grid rounded-[2px] overflow-hidden relative flex flex-col items-center justify-center gap-2 transition-colors cursor-pointer"
+                >
+                  {momentDraft.imageUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={momentDraft.imageUrl}
+                      alt={momentDraft.title || "Story preview"}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <>
+                      <Upload className="h-5 w-5 text-accent" />
+                      <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink">
+                        {uploadingPhoto ? "Uploading..." : "Click to upload photo"}
+                      </span>
+                      <span className="font-mono text-[10px] text-ink-muted">
+                        JPG, PNG, WebP · up to 10 MB
+                      </span>
+                    </>
+                  )}
+                </button>
+              </div>
+            )}
 
             <div className="grid grid-cols-2 gap-3">
               <div>
@@ -1130,7 +1342,7 @@ export function StudioWorkspace({
           <div className="lg:col-span-7">
             {moments.length === 0 ? (
               <div className="border border-dashed border-hairline-strong bg-surface/50 rounded-[2px] p-10 text-center font-mono text-xs text-ink-muted">
-                No Story moments yet. Upload your first photo on the left.
+                No Story moments yet. Add your first photo or video on the left.
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1140,7 +1352,15 @@ export function StudioWorkspace({
                     className="border border-hairline bg-surface rounded-[2px] overflow-hidden flex flex-col"
                   >
                     <div className="aspect-[16/10] bg-drafting-grid border-b border-hairline relative flex items-center justify-center overflow-hidden">
-                      {moment.imageUrl ? (
+                      {parseYouTubeUrl(moment.videoUrl) ? (
+                        <VideoThumbnail
+                          youtubeId={parseYouTubeUrl(moment.videoUrl)!.id}
+                          orientation={moment.videoOrientation}
+                          coverUrl={moment.imageUrl || null}
+                          alt={moment.title}
+                          badgeSize="sm"
+                        />
+                      ) : moment.imageUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
                           src={moment.imageUrl}
@@ -1177,7 +1397,7 @@ export function StudioWorkspace({
                       <div className="pt-2.5 border-t border-hairline flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.12em]">
                         <button
                           type="button"
-                          onClick={() => setMomentDraft(moment)}
+                          onClick={() => openMomentDraft(moment)}
                           className="text-ink-secondary hover:text-accent cursor-pointer"
                         >
                           Edit

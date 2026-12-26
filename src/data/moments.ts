@@ -12,6 +12,15 @@ export interface MomentEntry {
    * While `imageSrc` is undefined, an editorial contact-sheet frame is rendered.
    */
   imageSrc?: string;
+  /**
+   * Unlisted/public YouTube video. When set, the card shows the thumbnail (or
+   * `imageSrc` as a custom cover) and the lightbox plays the video.
+   */
+  video?: {
+    youtubeId: string;
+    start?: number;
+    orientation: "landscape" | "portrait";
+  };
   aspect: "landscape" | "portrait";
 }
 

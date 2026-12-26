@@ -15,6 +15,12 @@ import {
 } from "@/components/studio/StudioWorkspace";
 import type { DiscourseCategory } from "@/data/discourse";
 import type { MomentEntry } from "@/data/moments";
+import {
+  MOMENT_COLUMNS,
+  MOMENT_VIDEO_COLUMNS,
+  UNDEFINED_COLUMN,
+} from "@/lib/content";
+import { normalizeOrientation } from "@/lib/youtube";
 
 export const metadata: Metadata = {
   title: "Studio",
@@ -55,6 +61,8 @@ function staticToStudioMoments(): StudioMomentRow[] {
     momentDate: m.date,
     caption: m.caption,
     imageUrl: m.imageSrc ?? "",
+    videoUrl: "",
+    videoOrientation: "landscape",
     published: true,
   }));
 }
@@ -100,21 +108,29 @@ export default async function StudioPage({
     return <StudioAuthGate unauthorizedEmail={user.email} />;
   }
 
-  const [postsRes, momentsRes] = await Promise.all([
+  const queryMoments = (columns: string) =>
+    supabase
+      .from("story_moments")
+      .select(columns)
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: false })
+      .returns<Record<string, unknown>[]>();
+
+  const [postsRes, firstMomentsRes] = await Promise.all([
     supabase
       .from("discourse_posts")
       .select(
         "id, slug, title, category, excerpt, content_html, cover_image_url, read_time, published, external_label, external_href"
       )
       .order("updated_at", { ascending: false }),
-    supabase
-      .from("story_moments")
-      .select(
-        "id, tag, title, location, moment_date, caption, image_url, published"
-      )
-      .order("sort_order", { ascending: true })
-      .order("created_at", { ascending: false }),
+    queryMoments(`${MOMENT_COLUMNS}, ${MOMENT_VIDEO_COLUMNS}`),
   ]);
+
+  // Video columns not migrated yet: Studio still works for photos.
+  const videoColumnsMissing = firstMomentsRes.error?.code === UNDEFINED_COLUMN;
+  const momentsRes = videoColumnsMissing
+    ? await queryMoments(MOMENT_COLUMNS)
+    : firstMomentsRes;
 
   const initialPosts: StudioPostRow[] = (postsRes.data ?? []).map((row) => ({
     id: row.id as string,
@@ -139,6 +155,8 @@ export default async function StudioPage({
       momentDate: (row.moment_date as string) || "2026",
       caption: (row.caption as string) || "",
       imageUrl: (row.image_url as string) || "",
+      videoUrl: (row.video_url as string) || "",
+      videoOrientation: normalizeOrientation(row.video_orientation),
       published: Boolean(row.published),
     })
   );
@@ -148,6 +166,7 @@ export default async function StudioPage({
       mode="live"
       initialPosts={initialPosts}
       initialMoments={initialMoments}
+      videoColumnsMissing={videoColumnsMissing}
     />
   );
 }

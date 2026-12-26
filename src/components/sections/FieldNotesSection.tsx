@@ -3,9 +3,12 @@
 import * as React from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
-import { Camera, MapPin, X } from "lucide-react";
+import { Camera, MapPin, PlayCircle, X } from "lucide-react";
 import { moments as defaultMoments, type MomentEntry } from "@/data/moments";
 import type { StoryMomentItem } from "@/lib/content";
+import { cn } from "@/lib/utils";
+import { youTubeEmbedUrl } from "@/lib/youtube";
+import { VideoThumbnail } from "@/components/story/VideoThumbnail";
 import {
   EDITORIAL_EASE,
   Reveal,
@@ -64,11 +67,26 @@ export function FieldNotesSection({
               <button
                 type="button"
                 onClick={() => setSelected(moment)}
+                aria-label={moment.video ? `Play video: ${moment.title}` : undefined}
                 className="group w-full text-left border border-hairline bg-surface hover:border-accent/60 rounded-[2px] overflow-hidden transition-colors cursor-pointer flex flex-col h-full"
               >
                 {/* Media Frame */}
                 <div className="relative aspect-[4/3] w-full bg-drafting-grid border-b border-hairline overflow-hidden">
-                  {moment.imageSrc ? (
+                  {moment.video ? (
+                    <>
+                      <VideoThumbnail
+                        youtubeId={moment.video.youtubeId}
+                        orientation={moment.video.orientation}
+                        coverUrl={moment.imageSrc}
+                        alt={moment.title}
+                        imageClassName="grayscale group-hover:grayscale-0 transition-[filter] duration-500"
+                      />
+                      <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 px-1.5 py-0.5 bg-black/60 text-white font-mono text-[9px] uppercase tracking-[0.14em] rounded-[2px]">
+                        <PlayCircle className="h-3 w-3" aria-hidden="true" />
+                        Video
+                      </span>
+                    </>
+                  ) : moment.imageSrc ? (
                     <Image
                       src={moment.imageSrc}
                       alt={moment.title}
@@ -155,7 +173,10 @@ export function FieldNotesSection({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 6, scale: 0.98 }}
               transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
-              className="w-full max-w-lg border border-hairline-strong bg-surface rounded-[2px] overflow-hidden"
+              className={cn(
+                "w-full border border-hairline-strong bg-surface rounded-[2px] overflow-hidden max-h-[92vh] overflow-y-auto",
+                selected.video ? "max-w-3xl" : "max-w-lg"
+              )}
             >
               <div className="px-5 py-3.5 border-b border-hairline bg-canvas/70 flex items-center justify-between">
                 <span className="font-mono text-xs uppercase tracking-[0.14em] text-accent">
@@ -171,35 +192,24 @@ export function FieldNotesSection({
                 </button>
               </div>
 
-              <div className="relative aspect-[16/10] bg-drafting-grid border-b border-hairline flex items-center justify-center">
-                {selected.imageSrc ? (
-                  <Image
-                    src={selected.imageSrc}
-                    alt={selected.title}
-                    fill
-                    className="object-cover"
-                  />
-                ) : (
-                  <div className="px-6 text-center space-y-2">
-                    <div className="font-mono text-xs uppercase tracking-[0.14em] text-ink">
-                      Frame {selected.frame} · {selected.location}
-                    </div>
-                    <p className="font-mono text-[11px] text-ink-muted">
-                      Visual archive entry — photography coming soon.
-                    </p>
-                  </div>
+              <div
+                className={cn(
+                  selected.video?.orientation === "portrait" &&
+                    "md:flex md:items-stretch"
                 )}
-              </div>
+              >
+                <LightboxMedia moment={selected} />
 
-              <div className="p-5">
-                <h3 className="text-lg font-medium text-ink">
-                  {selected.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-                  {selected.caption}
-                </p>
-                <div className="mt-4 font-mono text-[11px] text-ink-muted">
-                  {selected.location} · {selected.date}
+                <div className="p-5 md:flex-1">
+                  <h3 className="text-lg font-medium text-ink">
+                    {selected.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
+                    {selected.caption}
+                  </p>
+                  <div className="mt-4 font-mono text-[11px] text-ink-muted">
+                    {selected.location} · {selected.date}
+                  </div>
                 </div>
               </div>
             </motion.div>
@@ -207,5 +217,68 @@ export function FieldNotesSection({
         ) : null}
       </AnimatePresence>
     </section>
+  );
+}
+
+/**
+ * Video moments play in place (iframe only mounts once the lightbox opens, so
+ * the homepage never loads YouTube's player until someone asks for it).
+ * Portrait video sits beside the caption on desktop and is height-capped so a
+ * 9:16 frame never overflows the viewport.
+ */
+function LightboxMedia({ moment }: { moment: MomentEntry }) {
+  const { video } = moment;
+
+  if (video) {
+    const portrait = video.orientation === "portrait";
+    return (
+      <div
+        className={cn(
+          "bg-black border-b border-hairline",
+          portrait && "flex justify-center md:border-b-0 md:border-r"
+        )}
+      >
+        <div
+          className={cn(
+            "relative",
+            portrait
+              ? "aspect-[9/16] h-[min(62vh,560px)] md:h-[min(78vh,640px)] max-w-full"
+              : "aspect-video w-full"
+          )}
+        >
+          <iframe
+            key={video.youtubeId}
+            src={youTubeEmbedUrl(video.youtubeId, video.start)}
+            title={moment.title}
+            className="absolute inset-0 h-full w-full"
+            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+            allowFullScreen
+            referrerPolicy="strict-origin-when-cross-origin"
+          />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative aspect-[16/10] bg-drafting-grid border-b border-hairline flex items-center justify-center">
+      {moment.imageSrc ? (
+        <Image
+          src={moment.imageSrc}
+          alt={moment.title}
+          fill
+          className="object-cover"
+        />
+      ) : (
+        <div className="px-6 text-center space-y-2">
+          <div className="font-mono text-xs uppercase tracking-[0.14em] text-ink">
+            Frame {moment.frame} · {moment.location}
+          </div>
+          <p className="font-mono text-[11px] text-ink-muted">
+            Visual archive entry — photography coming soon.
+          </p>
+        </div>
+      )}
+    </div>
   );
 }
