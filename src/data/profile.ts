@@ -76,8 +76,9 @@ export const profile = {
   about: {
     lead: "Good software starts by watching how people actually work—then removing the friction without breaking their trust.",
     paragraphs: [
-      "I'm Clinton, a Software Engineer and Forward Deployed Engineer in Lagos. Over the last two years at Vula, I've worked across the full surface of an AI-powered fintech platform connecting African SMEs and funders—shipping conflict-safe CRM syncs, signed webhook pipelines, high-density investment workspaces, and multi-stage application engines.",
-      "I like problems where business reality and technical constraints collide. Whether it's protecting an analyst's manual CRM notes during automated syncs, modeling peer-to-peer game swaps in a single atomic Postgres function, or wiring LLM tooling with clear guardrails, I care about software that stays reliable after launch day. Off the keyboard, you'll usually find me across a chessboard.",
+      "I'm Clinton, a Software Engineer and Forward Deployed Engineer based in Lagos. I turn complex operational problems into reliable software and own the work end to end, from understanding the workflow to shipping the backend, interface, integrations, and AI features that solve it.",
+      "I start with how people actually work, protect the data they depend on, and build systems that hold up after launch, with clear failure modes and firm guardrails around automation.",
+      "My core stack is TypeScript and Postgres: APIs and data models, system integrations, decision-heavy product interfaces, and LLM tooling. Off the keyboard, I'm usually at a chessboard.",
     ],
   },
   contact: {
