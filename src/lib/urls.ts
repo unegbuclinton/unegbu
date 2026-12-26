@@ -14,6 +14,33 @@ export function getSiteUrl(): string {
 }
 
 /**
+ * Resolves the Supabase Magic Link callback URL:
+ * 1. Explicit STUDIO_MAGIC_LINK_REDIRECT_URL env var (if valid http/https URL)
+ * 2. Localhost origin during local development (when not overridden)
+ * 3. `${getSiteUrl()}/studio/callback`
+ */
+export function getStudioMagicLinkRedirectUrl(requestOrigin?: string | null): string {
+  const explicit = sanitizeHttpUrl(process.env.STUDIO_MAGIC_LINK_REDIRECT_URL);
+  if (explicit) return explicit;
+
+  if (process.env.NODE_ENV !== "production" && requestOrigin) {
+    const safeOrigin = sanitizeHttpUrl(requestOrigin);
+    if (safeOrigin) {
+      try {
+        const parsed = new URL(safeOrigin);
+        if (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1") {
+          return `${parsed.origin}/studio/callback`;
+        }
+      } catch {
+        // Fall through to siteUrl
+      }
+    }
+  }
+
+  return `${getSiteUrl()}/studio/callback`;
+}
+
+/**
  * Allows only explicit http: or https: URLs. Returns null for javascript:, data:, or malformed inputs.
  */
 export function sanitizeHttpUrl(input?: string | null): string | null {
