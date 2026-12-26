@@ -14,6 +14,10 @@ import {
 import type { DiscourseCategory } from "@/data/discourse";
 import type { MomentEntry } from "@/data/moments";
 
+export type ActionResult<T> =
+  | { ok: true; data: T }
+  | { ok: false; error: string };
+
 const MIME_TO_EXT: Record<string, string> = {
   "image/jpeg": "jpg",
   "image/png": "png",
@@ -27,7 +31,7 @@ const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 async function requireStudioAdmin() {
   const supabase = await createServerSupabaseClient();
   if (!supabase) {
-    throw new Error("Supabase is not configured.");
+    return { ok: false as const, error: "Supabase is not configured." };
   }
 
   const {
@@ -36,10 +40,13 @@ async function requireStudioAdmin() {
   } = await supabase.auth.getUser();
 
   if (error || !user || user.email?.toLowerCase() !== getStudioAdminEmail()) {
-    throw new Error("Unauthorized: sign in with the authorized studio email.");
+    return {
+      ok: false as const,
+      error: "Unauthorized: sign in with the authorized studio email.",
+    };
   }
 
-  return supabase;
+  return { ok: true as const, supabase };
 }
 
 function slugify(input: string): string {
@@ -56,42 +63,76 @@ function slugify(input: string): string {
 /**
  * Sends a configurable Magic Link strictly on the server so the admin email is
  * never exposed to clients and unauthorized emails cannot create accounts.
+ * Returns structured results instead of throwing (prevents Next.js production #441 masking).
  */
-export async function requestStudioMagicLinkAction(email: string) {
+export async function requestStudioMagicLinkAction(
+  email: string
+): Promise<ActionResult<{ message: string }>> {
   const normalized = email.trim().toLowerCase();
-  const genericResponse = {
-    sent: true,
-    message: "If this email is authorized, a sign-in link has been sent to your inbox.",
-  };
+  const genericMessage =
+    "If this email is authorized, a sign-in link has been sent to your inbox.";
 
   if (!normalized || normalized !== getStudioAdminEmail()) {
-    return genericResponse;
+    return { ok: true, data: { message: genericMessage } };
   }
 
-  const supabase = await createServerSupabaseClient();
-  if (!supabase) {
-    throw new Error("Supabase is not configured.");
+  try {
+    const supabase = await createServerSupabaseClient();
+    if (!supabase) {
+      return { ok: false, error: "Supabase is not configured." };
+    }
+
+    const headerStore = await headers();
+    const origin = headerStore.get("origin");
+    const host =
+      headerStore.get("x-forwarded-host") ?? headerStore.get("host");
+    const emailRedirectTo = getStudioMagicLinkRedirectUrl(origin, host);
+
+    const { error } = await supabase.auth.signInWithOtp({
+      email: normalized,
+      options: {
+        shouldCreateUser: false,
+        emailRedirectTo,
+      },
+    });
+
+    if (error) {
+      console.error("[studio:magic-link]", {
+        message: error.message,
+        status: error.status,
+        code: error.code,
+        emailRedirectTo,
+      });
+
+      const lower = error.message.toLowerCase();
+      if (lower.includes("signups not allowed")) {
+        return {
+          ok: false,
+          error:
+            "Owner account not found in Supabase Auth. Create your user once in Supabase Dashboard → Authentication → Users (Auto Confirm checked).",
+        };
+      }
+      if (lower.includes("rate limit") || error.status === 429) {
+        return {
+          ok: false,
+          error:
+            "Too many sign-in emails requested recently. Wait a minute and try again.",
+        };
+      }
+      return {
+        ok: false,
+        error: `Could not send sign-in link (${error.message}). Check Supabase Auth redirect URLs allowlist for ${emailRedirectTo}.`,
+      };
+    }
+
+    return { ok: true, data: { message: genericMessage } };
+  } catch (err) {
+    console.error("[studio:magic-link] unexpected error:", err);
+    return {
+      ok: false,
+      error: "Unexpected error requesting sign-in link. Check server logs.",
+    };
   }
-
-  const headerStore = await headers();
-  const origin = headerStore.get("origin");
-  const emailRedirectTo = getStudioMagicLinkRedirectUrl(origin);
-
-  const { error } = await supabase.auth.signInWithOtp({
-    email: normalized,
-    options: {
-      shouldCreateUser: false,
-      emailRedirectTo,
-    },
-  });
-
-  if (error) {
-    throw new Error(
-      "Unable to send sign-in link. Confirm the owner account exists in Supabase Auth and the redirect URL is allowlisted."
-    );
-  }
-
-  return genericResponse;
 }
 
 export interface SaveDiscoursePayload {
@@ -108,30 +149,41 @@ export interface SaveDiscoursePayload {
   externalHref?: string;
 }
 
-export async function saveDiscoursePostAction(payload: SaveDiscoursePayload) {
-  const supabase = await requireStudioAdmin();
+export async function saveDiscoursePostAction(
+  payload: SaveDiscoursePayload
+): Promise<ActionResult<Record<string, unknown>>> {
+  const auth = await requireStudioAdmin();
+  if (!auth.ok) return auth;
+  const { supabase } = auth;
 
   const title = payload.title.trim();
-  if (!title) throw new Error("Title is required.");
+  if (!title) return { ok: false, error: "Title is required." };
 
   const baseSlug = slugify(payload.slug?.trim() || title);
-  if (!baseSlug) throw new Error("A valid slug could not be generated.");
+  if (!baseSlug) {
+    return { ok: false, error: "A valid slug could not be generated." };
+  }
 
   const safeCover = payload.coverImageUrl?.trim()
     ? sanitizeMediaUrl(payload.coverImageUrl)
     : null;
   if (payload.coverImageUrl?.trim() && !safeCover) {
-    throw new Error("Cover image must be a valid portfolio media URL.");
+    return {
+      ok: false,
+      error: "Cover image must be a valid portfolio media URL.",
+    };
   }
 
   const safeExternalHref = payload.externalHref?.trim()
     ? sanitizeHttpUrl(payload.externalHref)
     : null;
   if (payload.externalHref?.trim() && !safeExternalHref) {
-    throw new Error("External link must start with https:// or http://.");
+    return {
+      ok: false,
+      error: "External link must start with https:// or http://.",
+    };
   }
 
-  // Ensure slug uniqueness when inserting or renaming
   let finalSlug = baseSlug;
   const { data: existingSlug } = await supabase
     .from("discourse_posts")
@@ -153,7 +205,9 @@ export async function saveDiscoursePostAction(payload: SaveDiscoursePayload) {
     cover_image_url: safeCover,
     read_time: payload.readTime.trim() || "3 min",
     published: Boolean(payload.published),
-    external_label: safeExternalHref ? payload.externalLabel?.trim() || "Read more" : null,
+    external_label: safeExternalHref
+      ? payload.externalLabel?.trim() || "Read more"
+      : null,
     external_href: safeExternalHref,
     updated_at: new Date().toISOString(),
   };
@@ -166,10 +220,12 @@ export async function saveDiscoursePostAction(payload: SaveDiscoursePayload) {
       .select()
       .single();
 
-    if (error) throw new Error(error.message);
+    if (error || !data) {
+      return { ok: false, error: error?.message || "Failed to update post." };
+    }
     revalidatePath("/");
     revalidatePath("/studio");
-    return data;
+    return { ok: true, data };
   }
 
   const { data, error } = await supabase
@@ -178,14 +234,20 @@ export async function saveDiscoursePostAction(payload: SaveDiscoursePayload) {
     .select()
     .single();
 
-  if (error) throw new Error(error.message);
+  if (error || !data) {
+    return { ok: false, error: error?.message || "Failed to create post." };
+  }
   revalidatePath("/");
   revalidatePath("/studio");
-  return data;
+  return { ok: true, data };
 }
 
-export async function deleteDiscoursePostAction(id: string) {
-  const supabase = await requireStudioAdmin();
+export async function deleteDiscoursePostAction(
+  id: string
+): Promise<ActionResult<{ deleted: true }>> {
+  const auth = await requireStudioAdmin();
+  if (!auth.ok) return auth;
+  const { supabase } = auth;
 
   const { data: existing } = await supabase
     .from("discourse_posts")
@@ -198,7 +260,7 @@ export async function deleteDiscoursePostAction(id: string) {
     .delete()
     .eq("id", id);
 
-  if (error) throw new Error(error.message);
+  if (error) return { ok: false, error: error.message };
 
   const storagePath = extractStoragePathFromPublicUrl(
     existing?.cover_image_url as string | null
@@ -209,7 +271,7 @@ export async function deleteDiscoursePostAction(id: string) {
 
   revalidatePath("/");
   revalidatePath("/studio");
-  return { deleted: true };
+  return { ok: true, data: { deleted: true } };
 }
 
 export interface SaveMomentPayload {
@@ -223,17 +285,24 @@ export interface SaveMomentPayload {
   published: boolean;
 }
 
-export async function saveStoryMomentAction(payload: SaveMomentPayload) {
-  const supabase = await requireStudioAdmin();
+export async function saveStoryMomentAction(
+  payload: SaveMomentPayload
+): Promise<ActionResult<Record<string, unknown>>> {
+  const auth = await requireStudioAdmin();
+  if (!auth.ok) return auth;
+  const { supabase } = auth;
 
   const title = payload.title.trim();
-  if (!title) throw new Error("Title is required.");
+  if (!title) return { ok: false, error: "Title is required." };
 
   const safeImageUrl = payload.imageUrl?.trim()
     ? sanitizeMediaUrl(payload.imageUrl)
     : null;
   if (payload.imageUrl?.trim() && !safeImageUrl) {
-    throw new Error("Photo URL must be a valid Supabase Storage media URL.");
+    return {
+      ok: false,
+      error: "Photo URL must be a valid Supabase Storage media URL.",
+    };
   }
 
   const record = {
@@ -254,10 +323,12 @@ export async function saveStoryMomentAction(payload: SaveMomentPayload) {
       .select()
       .single();
 
-    if (error) throw new Error(error.message);
+    if (error || !data) {
+      return { ok: false, error: error?.message || "Failed to update moment." };
+    }
     revalidatePath("/");
     revalidatePath("/studio");
-    return data;
+    return { ok: true, data };
   }
 
   const { data, error } = await supabase
@@ -266,14 +337,20 @@ export async function saveStoryMomentAction(payload: SaveMomentPayload) {
     .select()
     .single();
 
-  if (error) throw new Error(error.message);
+  if (error || !data) {
+    return { ok: false, error: error?.message || "Failed to create moment." };
+  }
   revalidatePath("/");
   revalidatePath("/studio");
-  return data;
+  return { ok: true, data };
 }
 
-export async function deleteStoryMomentAction(id: string) {
-  const supabase = await requireStudioAdmin();
+export async function deleteStoryMomentAction(
+  id: string
+): Promise<ActionResult<{ deleted: true }>> {
+  const auth = await requireStudioAdmin();
+  if (!auth.ok) return auth;
+  const { supabase } = auth;
 
   const { data: existing } = await supabase
     .from("story_moments")
@@ -282,7 +359,7 @@ export async function deleteStoryMomentAction(id: string) {
     .maybeSingle();
 
   const { error } = await supabase.from("story_moments").delete().eq("id", id);
-  if (error) throw new Error(error.message);
+  if (error) return { ok: false, error: error.message };
 
   const storagePath = extractStoragePathFromPublicUrl(
     existing?.image_url as string | null
@@ -293,28 +370,32 @@ export async function deleteStoryMomentAction(id: string) {
 
   revalidatePath("/");
   revalidatePath("/studio");
-  return { deleted: true };
+  return { ok: true, data: { deleted: true } };
 }
 
-/**
- * Generates a short-lived signed upload URL so images up to 10 MB upload directly
- * from the browser to Supabase Storage without hitting Next.js 1 MB / Vercel 4.5 MB
- * serverless function body limits.
- */
 export async function createSignedImageUploadAction(input: {
   folder: "discourse" | "moments";
   contentType: string;
   size: number;
-}) {
-  const supabase = await requireStudioAdmin();
+}): Promise<ActionResult<{ path: string; token: string; publicUrl: string }>> {
+  const auth = await requireStudioAdmin();
+  if (!auth.ok) return auth;
+  const { supabase } = auth;
 
   const ext = MIME_TO_EXT[input.contentType];
   if (!ext) {
-    throw new Error("Unsupported format. Use JPG, PNG, WebP, AVIF, or GIF.");
+    return {
+      ok: false,
+      error: "Unsupported format. Use JPG, PNG, WebP, AVIF, or GIF.",
+    };
   }
 
-  if (!Number.isFinite(input.size) || input.size <= 0 || input.size > MAX_UPLOAD_BYTES) {
-    throw new Error("Image must be between 1 byte and 10 MB.");
+  if (
+    !Number.isFinite(input.size) ||
+    input.size <= 0 ||
+    input.size > MAX_UPLOAD_BYTES
+  ) {
+    return { ok: false, error: "Image must be between 1 byte and 10 MB." };
   }
 
   const folder = input.folder === "discourse" ? "discourse" : "moments";
@@ -327,7 +408,10 @@ export async function createSignedImageUploadAction(input: {
     .createSignedUploadUrl(path);
 
   if (error || !data) {
-    throw new Error(error?.message || "Failed to prepare upload URL.");
+    return {
+      ok: false,
+      error: error?.message || "Failed to prepare upload URL.",
+    };
   }
 
   const { data: publicData } = supabase.storage
@@ -335,9 +419,12 @@ export async function createSignedImageUploadAction(input: {
     .getPublicUrl(path);
 
   return {
-    path,
-    token: data.token,
-    publicUrl: publicData.publicUrl,
+    ok: true,
+    data: {
+      path,
+      token: data.token,
+      publicUrl: publicData.publicUrl,
+    },
   };
 }
 
