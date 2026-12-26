@@ -404,6 +404,17 @@ export async function saveStoryMomentAction(
     return { ok: true, data };
   }
 
+  // New moments go to the top, matching where Studio shows them. Without this
+  // they would land at sort_order 0, in the middle of an arranged list.
+  const { data: firstMoment } = await supabase
+    .from("story_moments")
+    .select("sort_order")
+    .order("sort_order", { ascending: true })
+    .limit(1)
+    .maybeSingle();
+  record.sort_order =
+    typeof firstMoment?.sort_order === "number" ? firstMoment.sort_order - 1 : 0;
+
   const { data, error } = await supabase
     .from("story_moments")
     .insert(record)
@@ -416,6 +427,61 @@ export async function saveStoryMomentAction(
   revalidatePath("/");
   revalidatePath("/studio");
   return { ok: true, data };
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const MAX_REORDER = 500;
+
+/**
+ * Saves the Studio arrangement: each moment's sort_order becomes its position
+ * in `orderedIds` (drafts included, so they keep their place when published).
+ */
+export async function reorderStoryMomentsAction(
+  orderedIds: string[]
+): Promise<ActionResult<{ count: number }>> {
+  const auth = await requireStudioAdmin();
+  if (!auth.ok) return auth;
+  const { supabase } = auth;
+
+  if (
+    !Array.isArray(orderedIds) ||
+    orderedIds.length === 0 ||
+    orderedIds.length > MAX_REORDER ||
+    !orderedIds.every((id) => typeof id === "string" && UUID.test(id)) ||
+    new Set(orderedIds).size !== orderedIds.length
+  ) {
+    return { ok: false, error: "Invalid moment order." };
+  }
+
+  // One small update per row: PostgREST has no bulk "set different values"
+  // update, and an upsert would need every NOT NULL column.
+  const results = await Promise.all(
+    orderedIds.map((id, index) =>
+      supabase
+        .from("story_moments")
+        .update({ sort_order: index })
+        .eq("id", id)
+        .select("id")
+    )
+  );
+
+  const failed = results.find((r) => r.error);
+  if (failed?.error) {
+    return { ok: false, error: failed.error.message };
+  }
+  const updated = results.reduce((n, r) => n + (r.data?.length ?? 0), 0);
+  if (updated !== orderedIds.length) {
+    revalidatePath("/studio");
+    return {
+      ok: false,
+      error:
+        "Some moments no longer exist (deleted elsewhere?). Reload Studio and arrange again.",
+    };
+  }
+
+  revalidatePath("/");
+  revalidatePath("/studio");
+  return { ok: true, data: { count: updated } };
 }
 
 export async function deleteStoryMomentAction(
