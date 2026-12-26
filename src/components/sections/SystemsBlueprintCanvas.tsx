@@ -45,7 +45,7 @@ const MODES: SimulatorMode[] = [
         label: "Backend Services & APIs",
         tech: "APIs · Contracts",
         signal:
-          "Type-safe services, webhook verification, and clean third-party integrations.",
+          "Typed services, webhook verification, and clean external integrations.",
         hitAt: 0.36,
       },
       {
@@ -54,7 +54,7 @@ const MODES: SimulatorMode[] = [
         label: "Data & Persistence",
         tech: "Postgres · Models",
         signal:
-          "Relational schemas, transactional state machines, and audit-safe persistence.",
+          "Relational schemas, transactional state machines, and persistence you can audit.",
         hitAt: 0.68,
       },
       {
@@ -63,7 +63,7 @@ const MODES: SimulatorMode[] = [
         label: "Infrastructure & Workers",
         tech: "Queues · Async",
         signal:
-          "Background processing, retry-safe workers, telemetry, and dependable deployments.",
+          "Background processing, workers that retry safely, telemetry, and dependable deployments.",
         hitAt: 0.94,
       },
     ],
@@ -88,7 +88,7 @@ const MODES: SimulatorMode[] = [
         label: "Agents & Tool Calling",
         tech: "MCP · Guardrails",
         signal:
-          "Scoped tool-calling workflows executing real actions under typed contracts.",
+          "Scoped tool calling workflows executing real actions under typed contracts.",
         hitAt: 0.36,
       },
       {
@@ -106,7 +106,7 @@ const MODES: SimulatorMode[] = [
         label: "Workflow Automation",
         tech: "Operations",
         signal:
-          "Integrating AI into day-to-day business workflows with traceable human oversight.",
+          "Integrating AI into everyday business workflows with traceable human oversight.",
         hitAt: 0.94,
       },
     ],
@@ -140,7 +140,7 @@ const MODES: SimulatorMode[] = [
         label: "Implementation & Integration",
         tech: "Execution",
         signal:
-          "Building across APIs, data layers, UIs, and external systems end-to-end.",
+          "Building across APIs, data layers, UIs, and external systems, start to finish.",
         hitAt: 0.68,
       },
       {
@@ -149,7 +149,7 @@ const MODES: SimulatorMode[] = [
         label: "Deployment & Iteration",
         tech: "Feedback Loop",
         signal:
-          "Shipping into live environments and improving continuously from real-world usage.",
+          "Shipping into live environments and improving continuously from real usage.",
         hitAt: 0.94,
       },
     ],

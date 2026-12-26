@@ -43,7 +43,7 @@ export function SiteHeader() {
           <Link
             href="/"
             className="group flex items-center gap-3 text-ink transition-colors"
-            aria-label="Clinton Unegbu — Home"
+            aria-label="Clinton Unegbu, home"
           >
             <span className="h-7 w-7 border border-hairline-strong bg-surface flex items-center justify-center font-mono text-[11px] font-medium tracking-[0.08em] text-ink group-hover:border-accent group-hover:text-accent transition-colors rounded-[2px]">
               {profile.monogram}

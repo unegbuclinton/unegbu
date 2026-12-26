@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Clinton Unegbu — Software Engineer, Forward Deployed Engineer & AI Systems Builder";
+export const alt = "Clinton Unegbu, Software Engineer, Forward Deployed Engineer & AI Systems Builder";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -73,7 +73,7 @@ export default function OpenGraphImage() {
             color: "#848179",
           }}
         >
-          <span>Engineering · Problem-Solving · Execution</span>
+          <span>Engineering · Problem Solving · Execution</span>
           <span style={{ color: "#df6d2d" }}>github.com/unegbuclinton</span>
         </div>
       </div>

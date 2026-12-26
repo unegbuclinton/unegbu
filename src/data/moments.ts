@@ -44,7 +44,7 @@ export const moments: MomentEntry[] = [
     location: "Lagos, Nigeria",
     date: "2026",
     caption:
-      "Late-night debugging, system diagrams, and turning messy edge cases into quiet production deploys.",
+      "Late night debugging, system diagrams, and turning messy edge cases into quiet production deploys.",
     aspect: "portrait",
   },
   {
@@ -55,7 +55,7 @@ export const moments: MomentEntry[] = [
     location: "Partner Sessions",
     date: "2026",
     caption:
-      "Mapping live workflows with stakeholders before opening an editor—where the best architecture starts.",
+      "Mapping live workflows with stakeholders before opening an editor, which is where the best architecture starts.",
     aspect: "landscape",
   },
   {

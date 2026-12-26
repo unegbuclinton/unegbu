@@ -180,7 +180,7 @@ export function CommandPalette({
             {
               id: `work-${p.slug}`,
               group: "Project Dossiers" as const,
-              label: `${p.title} — All Contributions`,
+              label: `${p.title}: All Contributions`,
               meta: p.status,
               intent: { kind: "dossier" as const, slug: p.slug },
             },

@@ -397,7 +397,7 @@ function LightboxMedia({ moment }: { moment: MomentEntry }) {
             Frame {moment.frame} · {moment.location}
           </div>
           <p className="font-mono text-[11px] text-ink-muted">
-            Visual archive entry — photography coming soon.
+            Visual archive entry. Photography coming soon.
           </p>
         </div>
       )}
