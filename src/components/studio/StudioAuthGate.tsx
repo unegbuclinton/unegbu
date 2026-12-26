@@ -44,7 +44,9 @@ export function StudioAuthGate({
       setSent(true);
       setMessage(res.data.message);
     } catch {
-      setError("Could not reach the server. Please try again.");
+      setError(
+        "The server failed to process the request. Please try again, or check the server logs."
+      );
     } finally {
       setLoading(false);
     }
