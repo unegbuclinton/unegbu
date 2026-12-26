@@ -62,10 +62,10 @@ export const profile = {
   highlights: [
     {
       value: "Production Engineering",
-      label: "Building and running production backends, partner portals, and customer-facing products.",
+      label: "Building and running production backends, partner portals, and products customers use every day.",
     },
     {
-      value: "End-to-End Ownership",
+      value: "Full Ownership",
       label: "From understanding requirements and designing APIs to building, deploying, and iterating on production software.",
     },
     {
@@ -78,7 +78,7 @@ export const profile = {
     paragraphs: [
       "I'm Clinton, a Software Engineer and Forward Deployed Engineer based in Lagos. I turn complex operational problems into reliable software and own the work end to end, from understanding the workflow to shipping the backend, interface, integrations, and AI features that solve it.",
       "I start with how people actually work, protect the data they depend on, and build systems that hold up after launch, with clear failure modes and firm guardrails around automation.",
-      "My core stack is TypeScript and Postgres: APIs and data models, system integrations, decision-heavy product interfaces, and LLM tooling. Off the keyboard, I'm usually at a chessboard.",
+      "My core stack is TypeScript and Postgres: APIs and data models, system integrations, product interfaces built around complex decisions, and LLM tooling. Off the keyboard, I'm usually at a chessboard.",
     ],
   },
   contact: {

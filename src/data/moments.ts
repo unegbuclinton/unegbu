@@ -44,7 +44,7 @@ export const moments: MomentEntry[] = [
     location: "Lagos, Nigeria",
     date: "2026",
     caption:
-      "Late-night debugging, system diagrams, and turning messy edge cases into quiet production deploys.",
+      "Late night debugging, system diagrams, and turning messy edge cases into quiet production deploys.",
     aspect: "portrait",
   },
   {

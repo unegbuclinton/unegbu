@@ -66,14 +66,14 @@ export const projects: ProjectWorkEnvironment[] = [
     slug: "vula",
     index: "01",
     title: "Vula",
-    environment: "AI-Powered Fintech · Production",
+    environment: "AI Fintech · Production",
     category: "Workflows · AI & Agentic Systems · Integrations · Engineering Tooling",
     status: "Production",
     timeframe: "2024 — 2026",
     role: "Software Engineer & Forward Deployed Engineer",
     impactBadge: "Core Platform · AI · FDE",
     summary:
-      "Vula is an AI-powered fintech building AI infrastructure to help African financial institutions run better operations while connecting small and medium-sized businesses (SMEs) across Africa with the best funding options, working to close the $400B funding gap in the African market.",
+      "Vula is an AI fintech building AI infrastructure to help African financial institutions run better operations while connecting small and medium businesses (SMEs) across Africa with the best funding options, working to close the $400B funding gap in the African market.",
     highlights: [
       "Workflows & Kanban",
       "AI & Agentic Systems",
@@ -87,9 +87,9 @@ export const projects: ProjectWorkEnvironment[] = [
         badge: "Investment Operations · Product",
         role: "Forward Deployed & Product Engineer",
         problem:
-          "Investment teams managed applications across ad-hoc spreadsheets, fragmented deal views, and inconsistent review habits, slowing down screening and funding decisions.",
+          "Investment teams managed applications across scattered spreadsheets, fragmented deal views, and inconsistent review habits, slowing down screening and funding decisions.",
         contributions: [
-          "Mapped out investment teams' day-to-day processes and turned them into standardized workflows, making applications easier to manage and helping teams make better decisions faster.",
+          "Mapped out investment teams' daily processes and turned them into standardized workflows, making applications easier to manage and helping teams make better decisions faster.",
           "Built and maintained the Kanban feature in the system to help users stay organized as they work across different deals and products.",
           "Unified meeting workspaces, deal decision timelines, and inline organisation search so analysts keep full deal context during reviews.",
         ],
@@ -108,7 +108,7 @@ export const projects: ProjectWorkEnvironment[] = [
             {
               id: "intake",
               label: "SME Applications & Deals",
-              sublabel: "Multi-Product Pipeline",
+              sublabel: "Multi Product Pipeline",
               detail:
                 "Incoming SME funding applications and partner deals enter a standardized operational workflow.",
               kind: "input",
@@ -118,9 +118,9 @@ export const projects: ProjectWorkEnvironment[] = [
             {
               id: "kanban",
               label: "Kanban & Standardized Stages",
-              sublabel: "Cross-Deal · Cross-Product",
+              sublabel: "Across Deals · Across Products",
               detail:
-                "Teams organize deals across products and stages using drag-and-drop Kanban boards and custom rails.",
+                "Teams organize deals across products and stages using drag and drop Kanban boards and custom rails.",
               kind: "process",
               row: 1,
               col: "center",
@@ -138,7 +138,7 @@ export const projects: ProjectWorkEnvironment[] = [
             {
               id: "decision",
               label: "Decision Reached?",
-              sublabel: "Advance / Decline / Follow-up",
+              sublabel: "Advance / Decline / Follow Up",
               detail:
                 "Standardized decision checkpoints keep every team member aligned on stage transitions.",
               kind: "decision",
@@ -160,7 +160,7 @@ export const projects: ProjectWorkEnvironment[] = [
               label: "Action Items & Next Steps",
               sublabel: "Tracked in Workspace",
               detail:
-                "Logs follow-up questions and analyst tasks without losing deal context between meetings.",
+                "Logs follow up questions and analyst tasks without losing deal context between meetings.",
               kind: "store",
               row: 4,
               col: "right",
@@ -177,7 +177,7 @@ export const projects: ProjectWorkEnvironment[] = [
         decisions: [
           {
             decision: "Turn observed team processes into configurable platform workflows",
-            why: "Standardizing how investment teams manage applications accelerated review velocity without forcing rigid one-size-fits-all workarounds.",
+            why: "Standardizing how investment teams manage applications accelerated review velocity without forcing rigid, generic workarounds.",
           },
           {
             decision: "Anchor Kanban transitions to the canonical deal status pipeline",
@@ -189,11 +189,11 @@ export const projects: ProjectWorkEnvironment[] = [
         id: "ai-systems",
         label: "AI & Agentic Systems",
         badge: "Agentic Harness · Due Diligence AI",
-        role: "AI Systems & Full-Stack Engineer",
+        role: "AI Systems & Full Stack Engineer",
         problem:
-          "Investment analysts spent hours manually synthesizing deal documents into screening memos and due diligence papers, while ad-hoc AI prompts became difficult to maintain across deals.",
+          "Investment analysts spent hours manually synthesizing deal documents into screening memos and due diligence papers, while scattered AI prompts became difficult to maintain across deals.",
         contributions: [
-          "Built a harness agentic system that lets users query cross-deal data and platform capabilities, making Vula's agentic system standardized and maintainable.",
+          "Built a harness agentic system that lets users query data across deals and platform capabilities, making Vula's agentic system standardized and maintainable.",
           "Built AI features that draft screening and due diligence papers and maintain a running report on each deal.",
           "Structured context retrieval, typed tool boundaries, and observability so AI outputs stay grounded in real deal records.",
         ],
@@ -213,7 +213,7 @@ export const projects: ProjectWorkEnvironment[] = [
           nodes: [
             {
               id: "context",
-              label: "Cross-Deal Data & Docs",
+              label: "Data & Docs Across Deals",
               sublabel: "Applications · Notes · Files",
               detail:
                 "Consolidates structured deal records, documents, and historical context across the portfolio.",
@@ -236,17 +236,17 @@ export const projects: ProjectWorkEnvironment[] = [
               label: "User Query or Paper Draft?",
               sublabel: "Capability Routing",
               detail:
-                "Dispatches either interactive cross-deal queries or structured investment paper generation.",
+                "Dispatches either interactive queries across deals or structured investment paper generation.",
               kind: "decision",
               row: 2,
               col: "center",
             },
             {
               id: "query",
-              label: "Cross-Deal Insights",
+              label: "Insights Across Deals",
               sublabel: "Grounded Answers",
               detail:
-                "Answers natural-language questions across deals and platform capabilities with clear provenance.",
+                "Answers plain language questions across deals and platform capabilities with clear provenance.",
               kind: "output",
               row: 3,
               col: "left",
@@ -265,17 +265,17 @@ export const projects: ProjectWorkEnvironment[] = [
           edges: [
             { from: "context", to: "harness", label: "Grounded Context" },
             { from: "harness", to: "intent", label: "Route Capability", tone: "accent" },
-            { from: "intent", to: "query", label: "QUERY · Cross-Deal", tone: "accent" },
+            { from: "intent", to: "query", label: "QUERY · Across Deals", tone: "accent" },
             { from: "intent", to: "papers", label: "DRAFT · Memo / DD", tone: "accent" },
           ],
         },
         decisions: [
           {
             decision: "Standardize AI capabilities behind a single agentic harness",
-            why: "Replaced scattered prompt scripts with a composable, maintainable architecture where new cross-deal tools can be added safely.",
+            why: "Replaced scattered prompt scripts with a composable, maintainable architecture where new tools spanning deals can be added safely.",
           },
           {
-            decision: "Maintain a running report per deal rather than one-off static drafts",
+            decision: "Maintain a running report per deal rather than static drafts written once",
             why: "Deal context evolves across calls and documents, so keeping reports continuously updated saves analysts repeated manual rewrites.",
           },
         ],
@@ -289,8 +289,8 @@ export const projects: ProjectWorkEnvironment[] = [
           "Clients already relied on external CRMs and meeting tools. Without automated syncing, teams had to duplicate deal updates manually or risked overwriting analyst notes with naive syncs.",
         contributions: [
           "Integrated clients' CRM and meeting tools with Vula through webhooks and automations so deal data stays in sync without manual entry.",
-          "Engineered diff-only bi-directional CRM synchronization that updates changed structured fields while protecting manual analyst notes from accidental overwrite.",
-          "Implemented signed webhook verification, delivery-ID deduplication, email-to-deal ingestion, and configurable partner integration keys.",
+          "Engineered two way CRM synchronization that sends only the diffs that updates changed structured fields while protecting manual analyst notes from accidental overwrite.",
+          "Implemented signed webhook verification, delivery ID deduplication, email to deal ingestion, and configurable partner integration keys.",
         ],
         technologies: [
           "Bun",
@@ -329,7 +329,7 @@ export const projects: ProjectWorkEnvironment[] = [
             {
               id: "worker",
               label: "Bun API → BullMQ Worker",
-              sublabel: "Field-Level Diff & Mapping",
+              sublabel: "Field Level Diff & Mapping",
               detail:
                 "Processes sync jobs asynchronously using configurable partner field mappings.",
               kind: "process",
@@ -341,7 +341,7 @@ export const projects: ProjectWorkEnvironment[] = [
               label: "Manual Analyst Note?",
               sublabel: "Overwrite Guardrail",
               detail:
-                "Protects human-authored CRM notes while letting structured deal fields stay automatically synchronized.",
+                "Protects CRM notes written by people while letting structured deal fields stay automatically synchronized.",
               kind: "decision",
               row: 3,
               col: "center",
@@ -361,7 +361,7 @@ export const projects: ProjectWorkEnvironment[] = [
               label: "Sync Deal Fields",
               sublabel: "Vula ⇄ Client CRM",
               detail:
-                "Keeps deal records aligned across Vula and client CRMs with zero manual re-entry.",
+                "Keeps deal records aligned across Vula and client CRMs with zero manual reentry.",
               kind: "output",
               row: 4,
               col: "right",
@@ -377,7 +377,7 @@ export const projects: ProjectWorkEnvironment[] = [
         },
         decisions: [
           {
-            decision: "Diff-only outbound CRM pushes with explicit note protection",
+            decision: "Outbound CRM pushes carry only the diffs, with explicit note protection",
             why: "Automated syncing only works when teams trust it will never erase manual notes written before an investment committee call.",
           },
           {
@@ -395,8 +395,8 @@ export const projects: ProjectWorkEnvironment[] = [
           "Shipping fast across complex deal workspaces and funding forms risked UI regressions and made it slow to review or demo new interface states in isolation.",
         contributions: [
           "Introduced and integrated Storybook so components can be tested in isolation, building a team culture where engineers use Storybook to test and demo new features.",
-          "Introduced Playwright into the team's tooling for end-to-end testing, strengthening maintainability and product reliability.",
-          "Paired component stories and E2E suites with pre-commit checks so regressions are caught before reaching partner teams.",
+          "Introduced Playwright into the team's tooling for end to end testing, strengthening maintainability and product reliability.",
+          "Paired component stories and E2E suites with precommit checks so regressions are caught before reaching partner teams.",
         ],
         technologies: [
           "Storybook",
@@ -435,7 +435,7 @@ export const projects: ProjectWorkEnvironment[] = [
               label: "Playwright E2E Suite",
               sublabel: "Critical User Journeys",
               detail:
-                "Exercises real end-to-end browser workflows to verify reliability across releases.",
+                "Exercises real browser workflows from start to finish to verify reliability across releases.",
               kind: "process",
               row: 2,
               col: "center",
@@ -482,11 +482,11 @@ export const projects: ProjectWorkEnvironment[] = [
         decisions: [
           {
             decision: "Adopt Storybook for both isolated testing and team feature demos",
-            why: "Made UI reviews faster and encouraged the whole team to think in reusable, well-tested states.",
+            why: "Made UI reviews faster and encouraged the whole team to think in reusable, well tested states.",
           },
           {
-            decision: "Introduce Playwright for real browser end-to-end coverage",
-            why: "Unit tests alone miss real multi-step workflow breaks; Playwright protects critical deal and application journeys.",
+            decision: "Introduce Playwright for real browser coverage from start to finish",
+            why: "Unit tests alone miss real breaks in workflows with many steps; Playwright protects critical deal and application journeys.",
           },
         ],
       },
@@ -499,14 +499,14 @@ export const projects: ProjectWorkEnvironment[] = [
     slug: "nicelyformed",
     index: "02",
     title: "Nicelyformed",
-    environment: "AI-Powered Form Builder · Production",
+    environment: "AI Form Builder · Production",
     category: "UI Architecture · Block Registry · Testing · Customer Discovery",
     status: "Production",
     timeframe: "Product Engineering",
     role: "Frontend Engineer",
     impactBadge: "UI Architecture · Playwright & Jest",
     summary:
-      "Nicelyformed is an AI-powered form builder that makes creating structured, responsive forms effortless using natural language.",
+      "Nicelyformed is an AI form builder that makes creating structured, responsive forms effortless using natural language.",
     highlights: [
       "Block Registry Architecture",
       "UI & Feature Integration",
@@ -520,7 +520,7 @@ export const projects: ProjectWorkEnvironment[] = [
         badge: "AI Form Builder · Frontend",
         role: "Frontend Engineer",
         problem:
-          "Translating natural-language prompts into editable, predictable forms requires an extensible element system and tight feedback loops with real form creators.",
+          "Translating plain language prompts into editable, predictable forms requires an extensible element system and tight feedback loops with real form creators.",
         contributions: [
           "Led user interface implementation and product feature integration, iterating rapidly from real customer feedback.",
           "Collaborated on architecting the block registry and composable element system powering dynamic form creation.",
@@ -536,7 +536,7 @@ export const projects: ProjectWorkEnvironment[] = [
           "AI Form Generation",
         ],
         flow: {
-          title: "Natural-Language Form & Block Registry Flow",
+          title: "Plain Language Form & Block Registry Flow",
           nodes: [
             {
               id: "prompt",
@@ -581,7 +581,7 @@ export const projects: ProjectWorkEnvironment[] = [
             {
               id: "refine",
               label: "Streamline Friction Points",
-              sublabel: "Customer-Driven Iteration",
+              sublabel: "Customer Driven Iteration",
               detail:
                 "Turns pain points surfaced on user calls directly into cleaner interactions and block defaults.",
               kind: "store",
@@ -593,7 +593,7 @@ export const projects: ProjectWorkEnvironment[] = [
               label: "Reliable Form Experience",
               sublabel: "Tested Production Ship",
               detail:
-                "Delivers dependable natural-language form creation backed by Playwright and Jest coverage.",
+                "Delivers dependable form creation from plain language backed by Playwright and Jest coverage.",
               kind: "output",
               row: 4,
               col: "right",
@@ -610,7 +610,7 @@ export const projects: ProjectWorkEnvironment[] = [
         decisions: [
           {
             decision: "Architect form elements through a centralized block registry",
-            why: "Made adding new field types and rendering AI-generated schemas consistent, modular, and maintainable.",
+            why: "Made adding new field types and rendering schemas generated by AI consistent, modular, and maintainable.",
           },
           {
             decision: "Pair customer feedback calls directly with Playwright & Jest coverage",
@@ -651,8 +651,8 @@ export const projects: ProjectWorkEnvironment[] = [
           "Shipping reliable software across multiple client products demands reusable UI foundations, resilient API error handling, and consistent runtime performance.",
         contributions: [
           "Developed clean, reusable UI components and shared interface patterns to accelerate delivery across client applications.",
-          "Implemented component testing, UI testing, and graceful error-handling flows so edge cases fail safely.",
-          "Handled API integrations and predictable client state management across complex multi-screen features.",
+          "Implemented component testing, UI testing, and graceful error handling flows so edge cases fail safely.",
+          "Handled API integrations and predictable client state management across complex features spanning many screens.",
           "Diagnosed and optimized application rendering and runtime performance for faster, more responsive user experiences.",
         ],
         technologies: [
@@ -711,7 +711,7 @@ export const projects: ProjectWorkEnvironment[] = [
               label: "Optimized Client Product",
               sublabel: "Fast · Tested · Maintainable",
               detail:
-                "Delivers responsive, production-ready client applications with reduced re-renders and solid test coverage.",
+                "Delivers responsive client applications, ready for production, with fewer rerenders and solid test coverage.",
               kind: "output",
               row: 3,
               col: "right",
@@ -731,7 +731,7 @@ export const projects: ProjectWorkEnvironment[] = [
           },
           {
             decision: "Treat performance profiling and UI testing as part of delivery",
-            why: "Caught unnecessary re-renders and UI regressions early instead of accumulating technical debt post-launch.",
+            why: "Caught unnecessary rerenders and UI regressions early instead of accumulating technical debt after launch.",
           },
         ],
       },
@@ -748,15 +748,15 @@ export const projects: ProjectWorkEnvironment[] = [
     category: "Product Engineering · Atomic Postgres State Machine",
     status: "MVP",
     timeframe: "2026",
-    role: "Creator & Solo Full-Stack Engineer",
+    role: "Creator & Solo Full Stack Engineer",
     impactBadge: "SQL & 2-user Playwright E2E verified",
     summary:
       "SwapShelf is an open mobile web app that lets console gamers swap, lend, or fairly sell physical game discs directly with other gamers, without vendor markups.",
     highlights: [
       "Atomic trade_action() RPC",
       "Supabase RLS",
-      "Two-Way Swap Matches",
-      "Zero-API WhatsApp Nudges",
+      "Two Way Swap Matches",
+      "WhatsApp Nudges, No API Needed",
     ],
     subsections: [
       {
@@ -765,12 +765,12 @@ export const projects: ProjectWorkEnvironment[] = [
         badge: "Next.js 16 · Supabase · MVP",
         role: "Solo Builder",
         problem:
-          "Finished PS4/PS5 discs sit idle while trade-in shops offer lowball margins. Peer-to-peer trade apps either over-build payment escrow too early or allow contradictory ownership states.",
+          "Finished PS4/PS5 discs sit idle while trade in shops offer lowball margins. Peer to peer trade apps either overbuild payment escrow too early or allow contradictory ownership states.",
         contributions: [
           "Ran structured product discovery, competitor analysis, and disciplined v1 scoping before writing code.",
-          "Designed a single atomic PostgreSQL function (trade_action()) enforcing every swap, sale, and deposit-tracked loan transition under Row-Level Security.",
-          "Built two-way wishlist match detection ('wants one of yours ⇄') and zero-API WhatsApp nudge links tailored to how Nigerian gamers coordinate exchanges.",
-          "Authored rollback-verified SQL rule tests (test:db) plus a two-user headless Playwright E2E smoke test covering complete swap and loan lifecycles.",
+          "Designed a single atomic PostgreSQL function (trade_action()) enforcing every swap, sale, and loan transition (with deposits tracked) under Row-Level Security.",
+          "Built two way wishlist match detection ('wants one of yours ⇄') and WhatsApp nudge links that need no API tailored to how Nigerian gamers coordinate exchanges.",
+          "Authored SQL rule tests verified by rollback (test:db) plus a headless Playwright E2E smoke test covering complete swap and loan lifecycles.",
         ],
         technologies: [
           "Next.js 16",
@@ -783,14 +783,14 @@ export const projects: ProjectWorkEnvironment[] = [
           "Playwright",
         ],
         flow: {
-          title: "Database-Enforced Trade Decision Flow",
+          title: "Trade Decision Flow Enforced by the Database",
           nodes: [
             {
               id: "req",
               label: "Swap / Lend / Sell Request",
               sublabel: "Next.js 16 Mobile Web",
               detail:
-                "A gamer initiates a trade from another player's shelf or a two-way wishlist match.",
+                "A gamer initiates a trade from another player's shelf or a two way wishlist match.",
               kind: "input",
               row: 0,
               col: "center",
@@ -800,7 +800,7 @@ export const projects: ProjectWorkEnvironment[] = [
               label: "Supabase Auth & RLS",
               sublabel: "Actor & Ownership Check",
               detail:
-                "Database-level Row-Level Security guarantees only authorized trade participants can mutate active trades.",
+                "Row-Level Security in the database guarantees only authorized trade participants can mutate active trades.",
               kind: "process",
               row: 1,
               col: "center",
@@ -810,7 +810,7 @@ export const projects: ProjectWorkEnvironment[] = [
               label: "trade_action() Postgres RPC",
               sublabel: "Single Atomic Gatekeeper",
               detail:
-                "Every state transition executes through one transactional SQL function, with no client-side spoofing.",
+                "Every state transition executes through one transactional SQL function, so the client cannot spoof it.",
               kind: "process",
               row: 2,
               col: "center",
@@ -840,7 +840,7 @@ export const projects: ProjectWorkEnvironment[] = [
               label: "Pause & Flag Trade",
               sublabel: "Safe Hold + WhatsApp Nudge",
               detail:
-                "Freezes ownership changes immediately and lets participants resolve via a pre-filled WhatsApp message.",
+                "Freezes ownership changes immediately and lets participants resolve via a prefilled WhatsApp message.",
               kind: "store",
               row: 4,
               col: "right",
@@ -857,7 +857,7 @@ export const projects: ProjectWorkEnvironment[] = [
         decisions: [
           {
             decision: "Record deposit confirmations instead of holding money in v1",
-            why: "Gamers already transfer cash instantly via Nigerian bank apps; tracking confirmations delivers accountability with zero payment-ops overhead.",
+            why: "Gamers already transfer cash instantly via Nigerian bank apps; tracking confirmations delivers accountability with zero payment operations overhead.",
           },
           {
             decision: "Enforce every trade rule inside one Postgres RPC function",

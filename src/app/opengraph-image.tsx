@@ -73,7 +73,7 @@ export default function OpenGraphImage() {
             color: "#848179",
           }}
         >
-          <span>Engineering · Problem-Solving · Execution</span>
+          <span>Engineering · Problem Solving · Execution</span>
           <span style={{ color: "#df6d2d" }}>github.com/unegbuclinton</span>
         </div>
       </div>

@@ -104,7 +104,7 @@ export const fdeThreads: FdeThread[] = [
     to: "diagnose",
     label: "Trace friction",
     narrative:
-      "Moving from Discover to Diagnose, I take what I saw in stakeholder sessions and trace it straight through logs, schemas, and third-party APIs to pinpoint what's truly failing.",
+      "Moving from Discover to Diagnose, I take what I saw in stakeholder sessions and trace it straight through logs, schemas, and external APIs to pinpoint what's truly failing.",
   },
   {
     id: "diagnose-design",
@@ -112,7 +112,7 @@ export const fdeThreads: FdeThread[] = [
     to: "design",
     label: "Set boundaries",
     narrative:
-      "Between Diagnose and Design, I filter out noise, separating the 20% of technical changes that remove 80% of daily pain and avoiding brittle one-off partner hacks.",
+      "Between Diagnose and Design, I filter out noise, separating the 20% of technical changes that remove 80% of daily pain and avoiding brittle partner hacks.",
   },
   {
     id: "design-build",

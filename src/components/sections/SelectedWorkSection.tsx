@@ -96,7 +96,7 @@ export function SelectedWorkSection() {
                 </span>
               </>
             }
-            description="What each organisation or product does, followed by the systems, workflows, and engineering tooling I personally built, with live decision-flow diagrams."
+            description="What each organisation or product does, followed by the systems, workflows, and engineering tooling I personally built, with live diagrams of each decision flow."
           />
         </div>
 
