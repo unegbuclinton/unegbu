@@ -1,11 +1,13 @@
 "use server";
 
+import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { getStudioAdminEmail, MEDIA_BUCKET } from "@/lib/supabase/config";
 import { sanitizeDiscourseHtml } from "@/lib/sanitize";
 import {
   extractStoragePathFromPublicUrl,
+  getStudioMagicLinkRedirectUrl,
   sanitizeHttpUrl,
   sanitizeMediaUrl,
 } from "@/lib/urls";
@@ -52,14 +54,14 @@ function slugify(input: string): string {
 }
 
 /**
- * Initiates Email OTP sign-in strictly on the server so admin email is never exposed to clients
- * and unauthorized emails cannot create new Supabase accounts.
+ * Sends a configurable Magic Link strictly on the server so the admin email is
+ * never exposed to clients and unauthorized emails cannot create accounts.
  */
-export async function requestStudioOtpAction(email: string) {
+export async function requestStudioMagicLinkAction(email: string) {
   const normalized = email.trim().toLowerCase();
   const genericResponse = {
     sent: true,
-    message: "If this email is authorized, a 6-digit code has been sent.",
+    message: "If this email is authorized, a sign-in link has been sent to your inbox.",
   };
 
   if (!normalized || normalized !== getStudioAdminEmail()) {
@@ -71,43 +73,25 @@ export async function requestStudioOtpAction(email: string) {
     throw new Error("Supabase is not configured.");
   }
 
+  const headerStore = await headers();
+  const origin = headerStore.get("origin");
+  const emailRedirectTo = getStudioMagicLinkRedirectUrl(origin);
+
   const { error } = await supabase.auth.signInWithOtp({
     email: normalized,
-    options: { shouldCreateUser: false },
+    options: {
+      shouldCreateUser: false,
+      emailRedirectTo,
+    },
   });
 
   if (error) {
     throw new Error(
-      "Unable to send sign-in code. Confirm the owner account exists in Supabase Auth."
+      "Unable to send sign-in link. Confirm the owner account exists in Supabase Auth and the redirect URL is allowlisted."
     );
   }
 
   return genericResponse;
-}
-
-export async function verifyStudioOtpAction(email: string, token: string) {
-  const normalized = email.trim().toLowerCase();
-  if (!normalized || normalized !== getStudioAdminEmail()) {
-    throw new Error("Invalid or unauthorized credentials.");
-  }
-
-  const supabase = await createServerSupabaseClient();
-  if (!supabase) {
-    throw new Error("Supabase is not configured.");
-  }
-
-  const { error } = await supabase.auth.verifyOtp({
-    email: normalized,
-    token: token.trim(),
-    type: "email",
-  });
-
-  if (error) {
-    throw new Error(error.message);
-  }
-
-  revalidatePath("/studio");
-  return { ok: true };
 }
 
 export interface SaveDiscoursePayload {

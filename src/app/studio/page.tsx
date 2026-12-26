@@ -59,8 +59,15 @@ function staticToStudioMoments(): StudioMomentRow[] {
   }));
 }
 
-export default async function StudioPage() {
+export default async function StudioPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ auth_error?: string }>;
+}) {
   const adminEmail = getStudioAdminEmail();
+  const params = await searchParams;
+  const authError =
+    typeof params.auth_error === "string" ? params.auth_error : null;
 
   if (!isSupabaseConfigured()) {
     // Fail closed in production so /studio is never exposed unauthenticated
@@ -78,7 +85,7 @@ export default async function StudioPage() {
 
   const supabase = await createServerSupabaseClient();
   if (!supabase) {
-    return <StudioAuthGate />;
+    return <StudioAuthGate authError={authError} />;
   }
 
   const {
@@ -86,7 +93,7 @@ export default async function StudioPage() {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return <StudioAuthGate />;
+    return <StudioAuthGate authError={authError} />;
   }
 
   if (user.email?.toLowerCase() !== adminEmail) {
