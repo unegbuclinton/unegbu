@@ -90,13 +90,13 @@ export function SelectedWorkSection() {
             eyebrow="Selected Work"
             title={
               <>
-                Work environments,{" "}
+                Where I&apos;ve built{" "}
                 <span className="font-serif italic font-normal text-ink-secondary">
-                  mapped by decision flow.
+                  and what I contributed.
                 </span>
               </>
             }
-            description="Organized by product environment rather than isolated tickets—open any environment or contribution track to inspect what I built, its flow architecture, and key trade-offs."
+            description="What each organisation or product does, followed by the systems, workflows, and engineering tooling I personally built—with live decision-flow diagrams."
           />
         </div>
 
@@ -157,7 +157,7 @@ export function SelectedWorkSection() {
                     {project.subsections.length > 1 ? (
                       <div className="mt-5 pt-4 border-t border-hairline">
                         <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted mb-2.5">
-                          Contributions inside {project.title} — click to inspect
+                          My contributions at {project.title} — click to inspect
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                           {project.subsections.map((sub, subIdx) => {

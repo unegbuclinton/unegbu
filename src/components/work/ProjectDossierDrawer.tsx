@@ -155,15 +155,20 @@ export function ProjectDossierDrawer({
                 {project.title}
               </h2>
 
-              <p className="mt-2.5 text-sm leading-relaxed text-ink-secondary">
-                {project.summary}
-              </p>
+              <div className="mt-3">
+                <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-accent">
+                  About {project.title}
+                </div>
+                <p className="mt-1 text-sm leading-relaxed text-ink-secondary">
+                  {project.summary}
+                </p>
+              </div>
 
               {/* Contribution Subsection Switcher (for multi-surface environments like Vula) */}
               {project.subsections.length > 1 ? (
                 <div className="mt-5 pt-4 border-t border-hairline">
                   <div className="font-mono text-[10px] uppercase tracking-[0.15em] text-ink-muted mb-2.5">
-                    Contribution Areas ({project.subsections.length})
+                    My Contributions ({project.subsections.length})
                   </div>
                   <div
                     className="flex flex-wrap gap-1.5"

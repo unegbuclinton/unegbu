@@ -64,8 +64,8 @@ export const discourseEntries: DiscourseEntry[] = [
     excerpt:
       "Building SwapShelf reinforced a simple rule: when multiple parties have to confirm an exchange, enforce every legal transition inside one atomic SQL function.",
     body: [
-      "While building SwapShelf—a mobile web app for Nigerian console gamers to swap, lend, and sell discs inside trusted friend circles—I wanted the v1 architecture to stay ruthlessly lean: Next.js, Supabase, and zero custom backend services.",
-      "The temptation in a client-heavy Supabase app is to scatter status checks across React handlers. The risk is obvious: a race condition or forged request flips disc ownership before both friends confirm receipt.",
+      "While building SwapShelf—an open mobile web app for console gamers to swap, lend, and sell physical discs directly with one another—I wanted the v1 architecture to stay ruthlessly lean: Next.js, Supabase, and zero custom backend services.",
+      "The temptation in a client-heavy Supabase app is to scatter status checks across React handlers. The risk is obvious: a race condition or forged request flips disc ownership before both parties confirm receipt.",
       "Instead, every swap, sale, and deposit-tracked loan transition goes through a single Postgres function, trade_action(), guarded by Row-Level Security. One function checks who is allowed to act, validates the current state, and commits ownership atomically—and the entire rule set runs in milliseconds inside rollback-verified SQL tests.",
     ],
   },
