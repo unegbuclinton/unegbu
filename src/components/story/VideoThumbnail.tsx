@@ -22,6 +22,7 @@ export function VideoThumbnail({
   alt,
   imageClassName,
   badgeSize = "md",
+  hideBadge = false,
 }: {
   youtubeId: string;
   orientation: VideoOrientation;
@@ -30,6 +31,8 @@ export function VideoThumbnail({
   /** Extra classes for the visible image (e.g. hover effects). */
   imageClassName?: string;
   badgeSize?: "sm" | "md";
+  /** For tiny thumbnails where a play button would cover the picture. */
+  hideBadge?: boolean;
 }) {
   const thumb = youTubeThumbnailUrl(youtubeId);
 
@@ -74,22 +77,24 @@ export function VideoThumbnail({
         </div>
       )}
 
-      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-        <span
-          className={cn(
-            "flex items-center justify-center rounded-full bg-black/60 text-white ring-1 ring-white/30 backdrop-blur-sm transition-colors group-hover:bg-accent",
-            badgeSize === "sm" ? "h-9 w-9" : "h-12 w-12"
-          )}
-        >
-          <Play
+      {hideBadge ? null : (
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+          <span
             className={cn(
-              "fill-current translate-x-[1px]",
-              badgeSize === "sm" ? "h-3.5 w-3.5" : "h-4.5 w-4.5"
+              "flex items-center justify-center rounded-full bg-black/60 text-white ring-1 ring-white/30 backdrop-blur-sm transition-colors group-hover:bg-accent",
+              badgeSize === "sm" ? "h-9 w-9" : "h-12 w-12"
             )}
-            aria-hidden="true"
-          />
-        </span>
-      </div>
+          >
+            <Play
+              className={cn(
+                "fill-current translate-x-[1px]",
+                badgeSize === "sm" ? "h-3.5 w-3.5" : "h-4.5 w-4.5"
+              )}
+              aria-hidden="true"
+            />
+          </span>
+        </div>
+      )}
     </div>
   );
 }

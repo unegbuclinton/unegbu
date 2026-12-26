@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
+  ArrowUpDown,
   BookOpen,
   Camera,
   Check,
@@ -27,10 +28,12 @@ import {
   type VideoOrientation,
 } from "@/lib/youtube";
 import { VideoThumbnail } from "@/components/story/VideoThumbnail";
+import { MomentArrangeList } from "@/components/studio/MomentArrangeList";
 import {
   createSignedImageUploadAction,
   deleteDiscoursePostAction,
   deleteStoryMomentAction,
+  reorderStoryMomentsAction,
   saveDiscoursePostAction,
   saveStoryMomentAction,
   signOutStudioAction,
@@ -136,6 +139,10 @@ export function StudioWorkspace({
   const [momentDraft, setMomentDraft] =
     React.useState<StudioMomentRow>(EMPTY_MOMENT);
   const [momentMedia, setMomentMedia] = React.useState<MomentMedia>("photo");
+  /** Working copy while arranging; null when not in arrange mode. */
+  const [arrangeDraft, setArrangeDraft] = React.useState<
+    StudioMomentRow[] | null
+  >(null);
 
   /** Loads a moment into the form (or clears it), keeping the Photo/Video switch in sync. */
   const openMomentDraft = (moment: StudioMomentRow) => {
@@ -490,6 +497,46 @@ export function StudioWorkspace({
       setSaving(false);
     }
   };
+
+  const handleSaveArrangement = async () => {
+    if (!arrangeDraft) return;
+    // Use the current rows (edits made while arranging win); anything added
+    // while arranging stays on top, where it was created.
+    const byId = new Map(moments.map((m) => [m.id, m]));
+    const arranged = new Set(arrangeDraft.map((m) => m.id));
+    const next = [
+      ...moments.filter((m) => !arranged.has(m.id)),
+      ...arrangeDraft.flatMap((m) => byId.get(m.id) ?? []),
+    ];
+
+    if (mode === "preview") {
+      setMoments(next);
+      setArrangeDraft(null);
+      flashNotice("ok", "Order updated in local preview.");
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const res = await reorderStoryMomentsAction(next.map((m) => m.id));
+      if (!res.ok) {
+        flashNotice("err", res.error);
+        return;
+      }
+      setMoments(next);
+      setArrangeDraft(null);
+      flashNotice("ok", "Story order saved. The homepage now shows this order.");
+      router.refresh();
+    } catch {
+      flashNotice("err", "Failed to save the order. Please try again.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const arrangeChanged =
+    arrangeDraft !== null &&
+    arrangeDraft.some((m, i) => m.id !== moments[i]?.id);
 
   const handleDeleteMoment = async (id: string) => {
     if (!window.confirm("Delete this Story moment?")) return;
@@ -1340,7 +1387,54 @@ export function StudioWorkspace({
 
           {/* Existing Moments Grid */}
           <div className="lg:col-span-7">
-            {moments.length === 0 ? (
+            {moments.length > 1 ? (
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border border-hairline bg-surface/60 rounded-[2px] px-4 py-2.5">
+                <span className="font-mono text-[10px] uppercase tracking-[0.13em] text-ink-muted">
+                  {arrangeDraft
+                    ? "Drag the grip or use the arrows · top = first on homepage"
+                    : `${moments.length} moments · shown in this order on the homepage`}
+                </span>
+                {arrangeDraft ? (
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={saving}
+                      onClick={() => setArrangeDraft(null)}
+                      className="h-8 px-3 border border-hairline-strong text-ink-secondary hover:text-ink hover:border-ink font-mono text-[10px] uppercase tracking-[0.12em] rounded-[2px] transition-colors cursor-pointer disabled:opacity-45"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      disabled={saving || !arrangeChanged}
+                      onClick={handleSaveArrangement}
+                      className="inline-flex items-center gap-1.5 h-8 px-3.5 bg-ink text-canvas hover:bg-accent font-mono text-[10px] uppercase tracking-[0.12em] font-medium rounded-[2px] transition-colors cursor-pointer disabled:opacity-45 disabled:hover:bg-ink"
+                    >
+                      <Check className="h-3 w-3" aria-hidden="true" />
+                      <span>{saving ? "Saving..." : "Save Order"}</span>
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() => setArrangeDraft(moments)}
+                    className="inline-flex items-center gap-1.5 h-8 px-3 border border-hairline-strong text-ink-secondary hover:text-accent hover:border-accent font-mono text-[10px] uppercase tracking-[0.12em] rounded-[2px] transition-colors cursor-pointer disabled:opacity-45"
+                  >
+                    <ArrowUpDown className="h-3 w-3" aria-hidden="true" />
+                    <span>Arrange Order</span>
+                  </button>
+                )}
+              </div>
+            ) : null}
+
+            {arrangeDraft ? (
+              <MomentArrangeList
+                items={arrangeDraft}
+                onChange={setArrangeDraft}
+                disabled={saving}
+              />
+            ) : moments.length === 0 ? (
               <div className="border border-dashed border-hairline-strong bg-surface/50 rounded-[2px] p-10 text-center font-mono text-xs text-ink-muted">
                 No Story moments yet. Add your first photo or video on the left.
               </div>
